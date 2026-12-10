@@ -64,10 +64,10 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         className="no-print inline-flex items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink-muted)] hover:border-[var(--accent)]"
-        aria-label="Open Command Palette"
+        aria-label="Buka Palet Perintah"
       >
         <Search className="h-4 w-4" />
-        <span>Search DERBY</span>
+        <span>Cari DERBY</span>
         <kbd className="font-mono-tech rounded bg-[var(--bg)] px-1.5 py-0.5 text-xs">Ctrl+K</kbd>
       </button>
     );
@@ -78,7 +78,7 @@ export function CommandPalette() {
       className="no-print fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 p-4 pt-20 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Command Palette"
+      aria-label="Palet Perintah"
     >
       <div className="w-full max-w-xl overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface-elevated)] shadow-2xl">
         <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
@@ -87,7 +87,7 @@ export function CommandPalette() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search playbooks, ports (:3456), ADRs, or projects..."
+            placeholder="Cari panduan, port (:3456), ADR, atau proyek..."
             className="w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
           />
           <button
@@ -134,7 +134,7 @@ export function CommandPalette() {
                 className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[var(--accent)]"
               >
                 <BookOpen className="h-4 w-4 text-[var(--accent)]" />
-                <span>Open Survival Playbooks</span>
+                <span>Buka Panduan Hari-1</span>
               </button>
               <button
                 type="button"
@@ -145,7 +145,7 @@ export function CommandPalette() {
                 className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[var(--accent)]"
               >
                 <Package className="h-4 w-4 text-[var(--accent)]" />
-                <span>Open Asset Vault</span>
+                <span>Buka Brankas Aset</span>
               </button>
               <button
                 type="button"
@@ -156,7 +156,7 @@ export function CommandPalette() {
                 className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[var(--accent)]"
               >
                 <FolderGit2 className="h-4 w-4 text-[var(--accent)]" />
-                <span>Go to Workspace</span>
+                <span>Ke Ruang Kerja</span>
               </button>
               <button
                 type="button"
@@ -168,7 +168,7 @@ export function CommandPalette() {
                 ) : (
                   <Moon className="h-4 w-4 text-[var(--accent)]" />
                 )}
-                <span>Switch to {isDark ? 'Light' : 'Night-Comfort Dark'}</span>
+                <span>Ganti ke Mode {isDark ? 'Terang' : 'Gelap Nyaman'}</span>
               </button>
             </div>
           )}
@@ -177,7 +177,7 @@ export function CommandPalette() {
         <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs text-[var(--ink-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
-            PostgreSQL 18 tsvector + GIN Search
+            Pencarian PostgreSQL 18 tsvector + GIN
           </span>
           <span className="font-mono-tech">Derby v1</span>
         </div>

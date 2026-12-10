@@ -6,8 +6,8 @@ import { ArrowLeft, BadgeCheck, Pin, ThumbsUp } from 'lucide-react';
 const SEED_ADRS = [
   {
     code: 'ADR-001',
-    title: 'Hybrid PostgreSQL 18 Data Layer (Prisma ORM + pg.Pool tsvector)',
-    decision: 'Use Prisma for schema/CRUD and parameterized pg.Pool ($1, $2) for GIN tsvector FTS.',
+    title: 'Lapisan Data Hibrida PostgreSQL 18 (Prisma ORM + pg.Pool tsvector)',
+    decision: 'Gunakan Prisma untuk skema/CRUD dan pg.Pool berparameter ($1, $2) untuk FTS GIN tsvector.',
     verified: true,
     pinned: true,
     upvotes: 12,
@@ -20,14 +20,14 @@ export default function AdrsPage() {
       <main className="wrap py-8 space-y-6">
         <Link href="/app" className="inline-flex items-center gap-2 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]">
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Workspace</span>
+          <span>Kembali ke Ruang Kerja</span>
         </Link>
 
         <div className="space-y-1">
-          <span className="font-mono-tech text-xs text-[var(--accent)]">PHASE 2 · SOLVED-ONCE Q&amp;A</span>
-          <h1 className="text-2xl font-bold">Architecture Decision Records</h1>
+          <span className="font-mono-tech text-xs text-[var(--accent)]">FASE 2 · TANYA JAWAB TERVERIFIKASI</span>
+          <h1 className="text-2xl font-bold">Catatan Keputusan Arsitektur (ADR)</h1>
           <p className="text-sm text-[var(--ink-muted)]">
-            Mentor-verified troubleshooting records, port allocations, and SOP clarifications.
+            Catatan pemecahan masalah terverifikasi Mentor, alokasi port, dan klarifikasi SOP.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export default function AdrsPage() {
                   {adr.pinned && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-0.5">
                       <Pin className="h-3 w-3 text-[var(--accent)]" />
-                      Pinned
+                      Disematkan
                     </span>
                   )}
                   {adr.verified && (
@@ -59,7 +59,7 @@ export default function AdrsPage() {
               <p className="text-sm text-[var(--ink-muted)]">{adr.decision}</p>
               <div className="inline-flex items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)]">
                 <ThumbsUp className="h-3.5 w-3.5" />
-                <span>{adr.upvotes} upvotes</span>
+                <span>{adr.upvotes} dukungan</span>
               </div>
             </article>
           ))}

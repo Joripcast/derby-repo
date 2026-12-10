@@ -1,7 +1,7 @@
 /**
- * Automated DERBY User Manual Generator (`npm run docs:pdf`)
- * Captures fresh role-based screenshots via playwright-core (system Edge/Chrome)
- * into docs-manual/manual.html and renders docs-manual/User-Manual.pdf.
+ * Generator Otomatis Panduan Pengguna DERBY (`npm run docs:pdf`)
+ * Mengambil tangkapan layar berbasis rute melalui playwright-core (Edge/Chrome)
+ * ke docs-manual/manual.html dan merender docs-manual/User-Manual.pdf.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -13,14 +13,14 @@ const OUT_DIR = path.resolve(process.cwd(), 'docs-manual');
 const SHOTS_DIR = path.join(OUT_DIR, 'screenshots');
 
 const ROUTES = [
-  { name: '01-landing-simulations', path: '/', title: 'Public Workspace Preview & Simulations' },
-  { name: '02-workspace-home', path: '/app', title: 'Role Context Strip & Workspace Hub' },
-  { name: '03-playbooks', path: '/app/playbooks', title: 'Day-1 Survival Playbooks (Mode Polosan)' },
-  { name: '04-vault', path: '/app/vault', title: 'Corporate Asset & Template Vault' },
-  { name: '05-projects', path: '/app/projects', title: 'Relay Baton Project Lineage Registry' },
-  { name: '06-adrs', path: '/app/adrs', title: 'Architecture Decision Records & Verified Q&A' },
-  { name: '07-handovers', path: '/app/handovers', title: 'VERIFIED & LOCKED Exit-Handover Gate' },
-  { name: '08-radar', path: '/app/radar', title: 'Knowledge Health & Bus-Factor Radar' },
+  { name: '01-landing-simulations', path: '/', title: 'Pratinjau Ruang Kerja Publik & Simulasi' },
+  { name: '02-workspace-home', path: '/app', title: 'Pita Konteks Peran & Pusat Ruang Kerja' },
+  { name: '03-playbooks', path: '/app/playbooks', title: 'Panduan Hari Pertama (Mode Polosan)' },
+  { name: '04-vault', path: '/app/vault', title: 'Brankas Aset & Templat Perusahaan' },
+  { name: '05-projects', path: '/app/projects', title: 'Registri Silsilah Proyek Estafet' },
+  { name: '06-adrs', path: '/app/adrs', title: 'Catatan Keputusan Arsitektur (ADR) & Tanya Jawab' },
+  { name: '07-handovers', path: '/app/handovers', title: 'Gerbang Serah Terima VERIFIED & LOCKED' },
+  { name: '08-radar', path: '/app/radar', title: 'Radar Kesehatan Pengetahuan & Bus-Factor' },
 ];
 
 async function isServerUp(url) {
@@ -51,7 +51,7 @@ async function ensureServer() {
     await new Promise((r) => setTimeout(r, 800));
   }
   child.kill();
-  throw new Error(`Timed out waiting for DERBY server at ${BASE_URL}`);
+  throw new Error(`Waktu tunggu habis untuk server DERBY di ${BASE_URL}`);
 }
 
 async function launchBrowser() {
@@ -59,7 +59,7 @@ async function launchBrowser() {
     try {
       return await chromium.launch({ channel, headless: true });
     } catch {
-      // try next installed browser channel
+      // coba kanal peramban berikutnya
     }
   }
   return chromium.launch({ headless: true });
@@ -79,15 +79,15 @@ async function main() {
       const shotFile = `${route.name}.png`;
       await page.screenshot({ path: path.join(SHOTS_DIR, shotFile), fullPage: true });
       sectionsHtml.push(
-        `<section class="manual-page"><h2>${route.title}</h2><p>Route: <code>${route.path}</code></p><img src="./screenshots/${shotFile}" alt="${route.title}" /></section>`
+        `<section class="manual-page"><h2>${route.title}</h2><p>Rute: <code>${route.path}</code></p><img src="./screenshots/${shotFile}" alt="${route.title}" /></section>`
       );
     }
 
     const html = `<!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="utf-8" />
-  <title>DERBY User Manual — PT Global Service Indonesia</title>
+  <title>Panduan Pengguna DERBY — PT Global Service Indonesia</title>
   <style>
     body { font-family: system-ui, sans-serif; color: #0f172a; margin: 24px; }
     .manual-page { page-break-after: always; }
@@ -95,8 +95,8 @@ async function main() {
   </style>
 </head>
 <body>
-  <h1>DERBY User Manual (PT Global Service Indonesia)</h1>
-  <p>Generated: ${new Date().toISOString()}</p>
+  <h1>Panduan Pengguna DERBY (PT Global Service Indonesia)</h1>
+  <p>Dibuat: ${new Date().toISOString()}</p>
   ${sectionsHtml.join('\n')}
 </body>
 </html>`;
@@ -110,7 +110,7 @@ async function main() {
       landscape: true,
       printBackground: true,
     });
-    console.log('Generated docs-manual/manual.html and docs-manual/User-Manual.pdf');
+    console.log('Berhasil membuat docs-manual/manual.html dan docs-manual/User-Manual.pdf');
   } finally {
     await browser.close();
     if (tempServer) {

@@ -13,22 +13,22 @@ const RBAC_MATRIX = [
 ] as const;
 
 export function Simulations() {
-  // Simulasi 01: Handover VERIFIED & LOCKED vs HTTP 422
+  // Simulasi 01: Alur VERIFIED & LOCKED vs HTTP 422
   const [handoverStatus, setHandoverStatus] = useState<'DRAFT' | 'PENDING_MENTOR_REVIEW' | 'VERIFIED_LOCKED'>('DRAFT');
-  const [sim1Feedback, setSim1Feedback] = useState<string>('Packet ready for mentor review.');
+  const [sim1Feedback, setSim1Feedback] = useState<string>('Paket serah terima siap ditinjau oleh Mentor.');
 
-  // Simulasi 02: Day-1 Checklist & WCAG HEX
+  // Simulasi 02: Daftar periksa Hari-1 & WCAG HEX
   const [steps, setSteps] = useState([
-    { id: '1', label: 'Reserve local ports (:3001 DERBY, :3456 RAHMA, :3000 PRESTON)', done: true },
-    { id: '2', label: 'Apply PostgreSQL 18 schema & tsvector GIN triggers', done: false },
-    { id: '3', label: 'Verify .env SESSION_SECRET (64 chars)', done: false },
+    { id: '1', label: 'Cadangkan port lokal (:3001 DERBY, :3456 RAHMA, :3000 PRESTON)', done: true },
+    { id: '2', label: 'Terapkan skema PostgreSQL 18 & trigger GIN tsvector', done: false },
+    { id: '3', label: 'Verifikasi .env SESSION_SECRET (minimal 64 karakter)', done: false },
   ]);
   const [badgeHex, setBadgeHex] = useState('#D97706');
   const wcag = evaluateWcagBadge(badgeHex);
   const completedSteps = steps.filter((s) => s.done).length;
   const readiness = Math.round((completedSteps / steps.length) * 100);
 
-  // Simulasi 03: 5-Role RBAC Matrix
+  // Simulasi 03: Matriks Izin 5 Peran RBAC
   const [selectedRole, setSelectedRole] = useState<string>('MENTOR');
 
   return (
@@ -38,7 +38,7 @@ export function Simulations() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="font-mono-tech text-xs font-medium text-[var(--accent)]">SIMULASI 01</span>
-            <h3 className="text-xl font-semibold text-[var(--ink)]">Exit-Handover Gate & HTTP 422 Lock</h3>
+            <h3 className="text-xl font-semibold text-[var(--ink)]">Gerbang Serah Terima &amp; Kunci HTTP 422</h3>
           </div>
           <span className="font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-medium">
             {handoverStatus}
@@ -50,36 +50,36 @@ export function Simulations() {
             type="button"
             onClick={() => {
               setHandoverStatus('PENDING_MENTOR_REVIEW');
-              setSim1Feedback('Submitted to Mentor for verification.');
+              setSim1Feedback('Dikirim ke Mentor untuk peninjauan dan verifikasi.');
             }}
             className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium hover:border-[var(--accent)]"
           >
-            Submit Review
+            Ajukan Tinjauan
           </button>
           <button
             type="button"
             onClick={() => {
               setHandoverStatus('VERIFIED_LOCKED');
-              setSim1Feedback('Locked with SHA-256 checksum. Outbox queued for PRESTON & RAHMA.');
+              setSim1Feedback('Terkunci dengan checksum SHA-256. Outbox diantrekan untuk PRESTON & RAHMA.');
             }}
             className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <Lock className="h-4 w-4" />
-            <span>Lock Handover</span>
+            <span>Kunci Serah Terima</span>
           </button>
           <button
             type="button"
             onClick={() => {
               if (handoverStatus === 'VERIFIED_LOCKED') {
-                setSim1Feedback('HTTP 422 Unprocessable Entity: VERIFIED & LOCKED packets are immutable. Fork v2.0 instead.');
+                setSim1Feedback('HTTP 422 Unprocessable Entity: Paket VERIFIED & LOCKED bersifat permanen. Buat fork penerus v2.0.');
               } else {
-                setSim1Feedback('HTTP 200 OK: Draft updated.');
+                setSim1Feedback('HTTP 200 OK: Draf berhasil diperbarui.');
               }
             }}
             className="inline-flex items-center gap-2 rounded-[10px] border border-amber-600/40 px-4 py-2 text-sm font-medium text-[var(--ink)] hover:border-amber-600"
           >
             <ShieldAlert className="h-4 w-4 text-[var(--accent)]" />
-            <span>Attempt Destructive Edit</span>
+            <span>Coba Sunting/Hapus</span>
           </button>
         </div>
 
@@ -93,10 +93,10 @@ export function Simulations() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="font-mono-tech text-xs font-medium text-[var(--accent)]">SIMULASI 02</span>
-            <h3 className="text-xl font-semibold text-[var(--ink)]">Day-1 Playbook & WCAG HEX Contrast</h3>
+            <h3 className="text-xl font-semibold text-[var(--ink)]">Panduan Hari-1 &amp; Kontras WCAG HEX</h3>
           </div>
           <span className="font-mono-tech text-sm font-semibold text-[var(--accent)]">
-            {readiness}% Ready
+            {readiness}% Siap
           </span>
         </div>
 
@@ -131,13 +131,13 @@ export function Simulations() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-4">
           <label className="flex items-center gap-3 text-sm">
-            <span>Division HEX:</span>
+            <span>HEX Divisi:</span>
             <input
               type="color"
               value={wcag.hex}
               onChange={(e) => setBadgeHex(e.target.value)}
               className="h-9 w-12 cursor-pointer rounded border border-[var(--border)]"
-              aria-label="Simulate division HEX color"
+              aria-label="Simulasikan warna HEX divisi"
             />
           </label>
           <div className="flex items-center gap-3">
@@ -159,7 +159,7 @@ export function Simulations() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="font-mono-tech text-xs font-medium text-[var(--accent)]">SIMULASI 03</span>
-            <h3 className="text-xl font-semibold text-[var(--ink)]">5-Role RBAC Permission Matrix</h3>
+            <h3 className="text-xl font-semibold text-[var(--ink)]">Matriks Izin 5 Peran RBAC</h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {RBAC_MATRIX.map((row) => (
@@ -183,12 +183,12 @@ export function Simulations() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--border)] text-[var(--ink-muted)]">
-                <th className="py-2 pr-4">Role</th>
-                <th className="py-2 px-3">Playbooks</th>
-                <th className="py-2 px-3">Asset Write</th>
-                <th className="py-2 px-3">Verify Handover</th>
-                <th className="py-2 px-3">Delete Locked</th>
-                <th className="py-2 pl-3">Bus-Factor Radar</th>
+                <th className="py-2 pr-4">Peran</th>
+                <th className="py-2 px-3">Panduan</th>
+                <th className="py-2 px-3">Tulis Brankas</th>
+                <th className="py-2 px-3">Verifikasi Serah Terima</th>
+                <th className="py-2 px-3">Hapus Terkunci</th>
+                <th className="py-2 pl-3">Radar Bus-Factor</th>
               </tr>
             </thead>
             <tbody>

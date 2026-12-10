@@ -7,7 +7,7 @@ const FLAGSHIP_PROJECTS = [
   {
     name: 'RAHMA',
     version: 'v2.0',
-    cohort: 'Batch 2 Production',
+    cohort: 'Produksi Gelombang 2',
     division: 'ITDT',
     status: 'ACTIVE_PRODUCTION',
     ports: [':3456', ':5432'],
@@ -17,7 +17,7 @@ const FLAGSHIP_PROJECTS = [
   {
     name: 'PRESTON',
     version: 'v2.0',
-    cohort: 'Batch 2 Production',
+    cohort: 'Produksi Gelombang 2',
     division: 'HCGA',
     status: 'ACTIVE_PRODUCTION',
     ports: [':3000', ':5432'],
@@ -32,14 +32,14 @@ export default function ProjectsPage() {
       <main className="wrap py-8 space-y-6">
         <Link href="/app" className="inline-flex items-center gap-2 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]">
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Workspace</span>
+          <span>Kembali ke Ruang Kerja</span>
         </Link>
 
         <div className="space-y-1">
-          <span className="font-mono-tech text-xs text-[var(--accent)]">PHASE 2 · RELAY BATON</span>
-          <h1 className="text-2xl font-bold">Project Lineage Registry</h1>
+          <span className="font-mono-tech text-xs text-[var(--accent)]">FASE 2 · TONGKAT ESTAFET</span>
+          <h1 className="text-2xl font-bold">Registri Silsilah Proyek</h1>
           <p className="text-sm text-[var(--ink-muted)]">
-            Multi-cohort project cards, allocated local/production ports, and flagship Triad benchmarks.
+            Kartu proyek lintas gelombang magang, alokasi port lokal/produksi, dan tolok ukur unggulan Triad.
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export default function ProjectsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs">
                 <div className="font-mono-tech text-[var(--ink-muted)]">
-                  Ports: {proj.ports.join(', ')}
+                  Port: {proj.ports.join(', ')}
                 </div>
                 <div className="inline-flex items-center gap-1.5 font-mono-tech text-[var(--accent)]">
                   <GitBranch className="h-3.5 w-3.5" />

@@ -5,16 +5,16 @@ import { ArrowLeft, AlertTriangle, Printer } from 'lucide-react';
 
 const SAMPLE_ALERTS = [
   {
-    project: 'Legacy Invoice Sync',
+    project: 'Sinkronisasi Faktur Lama',
     division: 'FIN',
     riskType: 'STALE_DOCS',
-    detail: 'Documentation unverified for 214 days (> 180d threshold).',
+    detail: 'Dokumentasi belum diverifikasi selama 214 hari (> ambang batas 180 hari).',
   },
   {
-    project: 'Intern Attendance Bot',
+    project: 'Bot Presensi Magang',
     division: 'HCGA',
     riskType: 'BUS_FACTOR_CRITICAL',
-    detail: 'Sole intern maintainer contract ends in 24 days with no VERIFIED & LOCKED handover.',
+    detail: 'Kontrak pemelihara magang tunggal berakhir dalam 24 hari tanpa paket VERIFIED & LOCKED.',
   },
 ];
 
@@ -25,7 +25,7 @@ export default function RadarPage() {
         <div className="no-print flex items-center justify-between">
           <Link href="/app" className="inline-flex items-center gap-2 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]">
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Workspace</span>
+            <span>Kembali ke Ruang Kerja</span>
           </Link>
           <button
             type="button"
@@ -33,16 +33,16 @@ export default function RadarPage() {
             className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold"
           >
             <Printer className="h-4 w-4" />
-            <span>Print A4 Landscape Report</span>
+            <span>Cetak Laporan A4 Lanskap</span>
           </button>
         </div>
 
         <div className="space-y-1">
-          <span className="font-mono-tech text-xs text-[var(--accent)]">PHASE 3 · GOVERNANCE RADAR</span>
-          <h1 className="text-2xl font-bold">Knowledge Health &amp; Bus-Factor Radar</h1>
+          <span className="font-mono-tech text-xs text-[var(--accent)]">FASE 3 · RADAR TATA KELOLA</span>
+          <h1 className="text-2xl font-bold">Radar Kesehatan Pengetahuan &amp; Bus-Factor</h1>
           <p className="text-sm text-[var(--ink-muted)]">
-            Flags active systems with stale documentation (&gt; 180 days) or sole intern maintainers
-            expiring within 30 days.
+            Menandai sistem aktif dengan dokumentasi usang (&gt; 180 hari) atau pemelihara magang
+            tunggal yang kontraknya berakhir dalam 30 hari.
           </p>
         </div>
 

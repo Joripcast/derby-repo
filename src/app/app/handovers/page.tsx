@@ -26,15 +26,15 @@ export default function HandoversPage() {
       <main className="wrap py-8 space-y-6">
         <Link href="/app" className="inline-flex items-center gap-2 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]">
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Workspace</span>
+          <span>Kembali ke Ruang Kerja</span>
         </Link>
 
         <div className="space-y-1">
-          <span className="font-mono-tech text-xs text-[var(--accent)]">PHASE 3 · EXIT-HANDOVER GATE</span>
-          <h1 className="text-2xl font-bold">VERIFIED &amp; LOCKED Handover Packets</h1>
+          <span className="font-mono-tech text-xs text-[var(--accent)]">FASE 3 · GERBANG SERAH TERIMA</span>
+          <h1 className="text-2xl font-bold">Paket Serah Terima VERIFIED &amp; LOCKED</h1>
           <p className="text-sm text-[var(--ink-muted)]">
-            4-section completeness gate (`repoRef`, `.env` runbook, credentials rotation, walkthrough).
-            Locked packets return HTTP 422 on destructive edits; fork v2.0 for new cohorts.
+            Gerbang kelengkapan 4 bagian (`repoRef`, panduan `.env`, rotasi kredensial, catatan arsitektur).
+            Paket terkunci mengembalikan HTTP 422 pada suntingan destruktif; buat fork v2.0 untuk gelombang baru.
           </p>
         </div>
 
@@ -54,11 +54,11 @@ export default function HandoversPage() {
 
               <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
                 <span className="font-mono-tech text-[var(--ink-muted)]">
-                  Mandatory Sections: {pkt.sectionsComplete}/4
+                  Bagian Wajib: {pkt.sectionsComplete}/4
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
                   <GitFork className="h-3.5 w-3.5" />
-                  Fork v2.1 Successor
+                  Fork Penerus v2.1
                 </span>
               </div>
             </article>

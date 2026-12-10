@@ -34,7 +34,7 @@ export default function WorkspaceHomePage() {
               Derby
             </Link>
             <span className="font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 text-xs text-[var(--ink-muted)]">
-              PHASE 1
+              FASE 1–3
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -44,9 +44,9 @@ export default function WorkspaceHomePage() {
               className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium hover:border-[var(--accent)]"
             >
               <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Export .JSON</span>
+              <span>Ekspor .JSON</span>
             </a>
-            <UserAvatar />
+            <UserAvatar name="Staf GSI" />
           </div>
         </div>
       </header>
@@ -55,28 +55,28 @@ export default function WorkspaceHomePage() {
         {isOffline && (
           <div className="flex items-center gap-2 rounded-[12px] border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm">
             <WifiOff className="h-4 w-4 text-[var(--accent)]" />
-            <span>Offline mode detected. Cached UI remains readable; mutations require network.</span>
+            <span>Mode luring terdeteksi. Tampilan tembolok tetap dapat dibaca; perubahan data memerlukan jaringan.</span>
           </div>
         )}
 
-        {/* Role Context Strip */}
+        {/* Pita Konteks Peran */}
         <section className="bento-card flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
-            <div className="font-mono-tech text-xs text-[var(--accent)]">ROLE CONTEXT STRIP</div>
-            <h1 className="text-2xl font-bold">GSI Operational Workspace</h1>
+            <div className="font-mono-tech text-xs text-[var(--accent)]">PITA KONTEKS PERAN</div>
+            <h1 className="text-2xl font-bold">Ruang Kerja Operasional GSI</h1>
             <p className="text-sm text-[var(--ink-muted)]">
-              Quick shortcuts for Day-1 Playbooks, Corporate Asset Vault, and Ctrl+K Search.
+              Pintasan cepat untuk Panduan Hari Pertama, Brankas Aset Perusahaan, dan Pencarian Ctrl+K.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/app/playbooks" className="btn-primary px-4 py-2 text-sm font-medium">
-              Open Playbooks
+              Buka Panduan
             </Link>
             <Link
               href="/app/vault"
               className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium hover:border-[var(--accent)]"
             >
-              Open Asset Vault
+              Buka Brankas Aset
             </Link>
           </div>
         </section>
@@ -86,20 +86,20 @@ export default function WorkspaceHomePage() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
                 <Sparkles className="h-4 w-4" />
-                Quick Tutorial (?reset=1)
+                Tutorial Singkat (?reset=1)
               </span>
               <button
                 type="button"
                 onClick={() => setShowTour(false)}
                 className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)]"
               >
-                Dismiss
+                Tutup
               </button>
             </div>
             <p className="text-sm text-[var(--ink-muted)]">
-              1) Press <kbd className="font-mono-tech rounded bg-[var(--bg)] px-1.5 py-0.5">Ctrl+K</kbd> to
-              search across all playbooks and ports. 2) Complete Day-1 Survival Playbooks. 3) Print
-              checklists cleanly with Mode Polosan.
+              1) Tekan <kbd className="font-mono-tech rounded bg-[var(--bg)] px-1.5 py-0.5">Ctrl+K</kbd> untuk
+              mencari panduan dan port. 2) Selesaikan Panduan Hari Pertama. 3) Cetak daftar periksa
+              dengan rapi menggunakan Mode Polosan.
             </p>
           </section>
         )}
@@ -107,54 +107,52 @@ export default function WorkspaceHomePage() {
         <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Link href="/app/playbooks" className="bento-card bento-card-link p-6 space-y-2">
             <BookOpen className="h-5 w-5 text-[var(--accent)]" />
-            <h2 className="text-lg font-semibold">Day-1 Survival Playbooks</h2>
+            <h2 className="text-lg font-semibold">Panduan Hari Pertama</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              Division &amp; cohort onboarding checklists (`GSI_REGULER`, `MBKM`, `KEMNAKER`) with
-              real-time Mentor readiness tracking.
+              Daftar periksa onboarding per divisi &amp; jalur (`GSI_REGULER`, `MBKM`, `KEMNAKER`) dengan
+              pelacakan kesiapan Mentor secara waktu nyata.
             </p>
           </Link>
 
           <Link href="/app/vault" className="bento-card bento-card-link p-6 space-y-2">
             <Package className="h-5 w-5 text-[var(--accent)]" />
-            <h2 className="text-lg font-semibold">Corporate Asset &amp; Template Vault</h2>
+            <h2 className="text-lg font-semibold">Brankas Aset &amp; Templat</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              Native `.xlsx` reporting templates with Dry-Run validation, SQL snippets, and WCAG
-              HEX division tag studio.
+              Templat `.xlsx` asli dengan validasi Dry-Run, cuplikan SQL, dan studio tag divisi
+              WCAG HEX.
             </p>
           </Link>
 
           <Link href="/app/projects" className="bento-card bento-card-link p-6 space-y-2">
             <GitBranch className="h-5 w-5 text-[var(--rahma)]" />
-            <h2 className="text-lg font-semibold">Project Lineage Registry</h2>
+            <h2 className="text-lg font-semibold">Registri Silsilah Proyek</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              Relay Baton Project Cards across cohorts, allocated ports, and flagship RAHMA/PRESTON
-              benchmarks.
+              Kartu Proyek Estafet lintas gelombang, alokasi port, dan tolok ukur unggulan RAHMA/PRESTON.
             </p>
           </Link>
 
           <Link href="/app/adrs" className="bento-card bento-card-link p-6 space-y-2">
             <BadgeCheck className="h-5 w-5 text-[var(--rahma)]" />
-            <h2 className="text-lg font-semibold">ADRs &amp; Verified Q&amp;A</h2>
+            <h2 className="text-lg font-semibold">ADR &amp; Tanya Jawab Terverifikasi</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              Mentor-verified Architecture Decision Records and solved-once operational answers.
+              Catatan Keputusan Arsitektur terverifikasi Mentor dan solusi operasional sekali tuntas.
             </p>
           </Link>
 
           <Link href="/app/handovers" className="bento-card bento-card-link p-6 space-y-2">
             <Lock className="h-5 w-5 text-[var(--preston)]" />
-            <h2 className="text-lg font-semibold">Exit-Handover Gate</h2>
+            <h2 className="text-lg font-semibold">Gerbang Serah Terima Keluar</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              VERIFIED &amp; LOCKED pre-exit handover packets with HTTP 422 immutability and v2.0
-              cohort forks.
+              Paket serah terima VERIFIED &amp; LOCKED dengan imutabilitas HTTP 422 dan fork gelombang v2.0.
             </p>
           </Link>
 
           <Link href="/app/radar" className="bento-card bento-card-link p-6 space-y-2">
             <AlertTriangle className="h-5 w-5 text-[var(--accent)]" />
-            <h2 className="text-lg font-semibold">Bus-Factor Radar</h2>
+            <h2 className="text-lg font-semibold">Radar Bus-Factor</h2>
             <p className="text-sm text-[var(--ink-muted)]">
-              Flags stale docs (&gt;180d) and sole intern maintainers expiring within 30 days with
-              A4 Landscape print.
+              Menandai dokumentasi usang (&gt;180 hari) dan pemelihara magang tunggal dengan kontrak
+              &le; 30 hari dalam format cetak A4 Lanskap.
             </p>
           </Link>
         </section>
@@ -163,7 +161,7 @@ export default function WorkspaceHomePage() {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label="Scroll to top"
+        aria-label="Kembali ke atas"
         className="no-print fixed right-6 bottom-6 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] p-3 shadow-md hover:border-[var(--accent)]"
       >
         <ArrowUp className="h-4 w-4" />

@@ -16,9 +16,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Derby — PT Global Service Indonesia Knowledge & Handover Hub',
+  title: 'Derby — Direktori Pengetahuan & Serah Terima PT Global Service Indonesia',
   description:
-    'Internal enterprise knowledge repository, Day-1 survival playbooks, and internship handover platform for PT Global Service Indonesia.',
+    'Repositori pengetahuan perusahaan, panduan onboarding Hari Pertama, dan platform serah terima magang untuk PT Global Service Indonesia.',
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       data-type="software"
       className={`${figtree.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning
