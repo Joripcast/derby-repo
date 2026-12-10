@@ -14,6 +14,11 @@ const cspHeader = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  webpack(config) {
+    // Prevent EISDIR readlink errors on non-NTFS (exFAT) volumes during production build
+    config.resolve.symlinks = false;
+    return config;
+  },
   async headers() {
     return [
       {
