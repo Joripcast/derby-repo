@@ -8,7 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const BASE_URL = process.env.DERBY_BASE_URL ?? 'http://127.0.0.1:3000';
+const BASE_URL = process.env.DERBY_BASE_URL ?? 'http://127.0.0.1:3001';
 const OUT_DIR = path.resolve(process.cwd(), 'docs-manual');
 const SHOTS_DIR = path.join(OUT_DIR, 'screenshots');
 
@@ -38,7 +38,7 @@ async function ensureServer() {
   }
 
   const nextBin = path.resolve(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
-  const child = spawn(process.execPath, [nextBin, 'dev', '-H', '127.0.0.1', '-p', '3000'], {
+  const child = spawn(process.execPath, [nextBin, 'dev', '-H', '127.0.0.1', '-p', '3001'], {
     stdio: 'ignore',
     env: process.env,
   });

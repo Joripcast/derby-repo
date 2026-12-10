@@ -83,7 +83,7 @@ async function main() {
     create: {
       slug: 'digital-solution-stack-ports',
       title: 'Digital Solution Stack & Local Ports',
-      summary: 'Setup PostgreSQL 18, Node 22 LTS, and local port allocations (:3000, :3456, :5432).',
+      summary: 'Setup PostgreSQL 18, Node 22 LTS, and local port allocations (:3001 DERBY, :3456 RAHMA, :3000 PRESTON).',
       divisionId: itdt.id,
       track: 'MBKM',
       category: 'STACK_PORTS',
@@ -105,7 +105,7 @@ async function main() {
         {
           playbookId: stackPlaybook.id,
           orderIndex: 2,
-          title: 'Reserve local ports (:3000 DERBY, :3456 RAHMA, :3001 PRESTON)',
+          title: 'Reserve local ports (:3001 DERBY, :3456 RAHMA, :3000 PRESTON)',
           instructionMd: 'Ensure no port collisions before starting local dev servers.',
           isRequired: true,
         },
@@ -164,7 +164,7 @@ async function main() {
       divisionId: hcga.id,
       status: 'ACTIVE_PRODUCTION',
       techStack: ['Next.js 16', 'PostgreSQL 18', 'pg.Pool', 'Outbox'],
-      allocatedPorts: [3001, 5432],
+      allocatedPorts: [3000, 5432],
       repoUrl: 'https://git.gsi.co.id/hcga/preston',
       runbookMd: 'Pusat Rekrutmen, E-Dokumen, Kanban Tugas & Otomasi Nirkertas (30-day contract warning).',
       currentMaintainerId: hcAdmin.id,

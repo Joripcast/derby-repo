@@ -20,7 +20,7 @@ const FLAGSHIP_PROJECTS = [
     cohort: 'Batch 2 Production',
     division: 'HCGA',
     status: 'ACTIVE_PRODUCTION',
-    ports: [':3001', ':5432'],
+    ports: [':3000', ':5432'],
     stack: ['Next.js 16', 'PostgreSQL 18', 'pg.Pool', 'Outbox'],
     handover: 'VERIFIED_LOCKED',
   },

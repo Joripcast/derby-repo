@@ -19,7 +19,7 @@ export function Simulations() {
 
   // Simulasi 02: Day-1 Checklist & WCAG HEX
   const [steps, setSteps] = useState([
-    { id: '1', label: 'Reserve local ports (:3000 DERBY, :3456 RAHMA, :3001 PRESTON)', done: true },
+    { id: '1', label: 'Reserve local ports (:3001 DERBY, :3456 RAHMA, :3000 PRESTON)', done: true },
     { id: '2', label: 'Apply PostgreSQL 18 schema & tsvector GIN triggers', done: false },
     { id: '3', label: 'Verify .env SESSION_SECRET (64 chars)', done: false },
   ]);

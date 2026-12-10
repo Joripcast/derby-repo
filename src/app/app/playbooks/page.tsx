@@ -7,7 +7,7 @@ import { ModePolosan } from '@/components/print/ModePolosan';
 
 const SAMPLE_STEPS = [
   { id: '1', title: 'Install Node.js 22 LTS & verify npm run typecheck', required: true },
-  { id: '2', title: 'Reserve local ports (:3000 DERBY, :3456 RAHMA, :3001 PRESTON)', required: true },
+  { id: '2', title: 'Reserve local ports (:3001 DERBY, :3456 RAHMA, :3000 PRESTON)', required: true },
   { id: '3', title: 'Apply PostgreSQL 18 schema & tsvector GIN triggers', required: true },
 ];
 
