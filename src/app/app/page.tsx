@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowUp, BookOpen, Download, Package, Sparkles, WifiOff } from 'lucide-react';
+import { ArrowUp, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
 
 export default function WorkspaceHomePage() {
@@ -102,7 +102,7 @@ export default function WorkspaceHomePage() {
           </section>
         )}
 
-        <section className="grid gap-4 md:grid-cols-2">
+        <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Link href="/app/playbooks" className="bento-card bento-card-link p-6 space-y-2">
             <BookOpen className="h-5 w-5 text-[var(--accent)]" />
             <h2 className="text-lg font-semibold">Day-1 Survival Playbooks</h2>
@@ -118,6 +118,41 @@ export default function WorkspaceHomePage() {
             <p className="text-sm text-[var(--ink-muted)]">
               Native `.xlsx` reporting templates with Dry-Run validation, SQL snippets, and WCAG
               HEX division tag studio.
+            </p>
+          </Link>
+
+          <Link href="/app/projects" className="bento-card bento-card-link p-6 space-y-2">
+            <GitBranch className="h-5 w-5 text-[var(--rahma)]" />
+            <h2 className="text-lg font-semibold">Project Lineage Registry</h2>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Relay Baton Project Cards across cohorts, allocated ports, and flagship RAHMA/PRESTON
+              benchmarks.
+            </p>
+          </Link>
+
+          <Link href="/app/adrs" className="bento-card bento-card-link p-6 space-y-2">
+            <BadgeCheck className="h-5 w-5 text-[var(--rahma)]" />
+            <h2 className="text-lg font-semibold">ADRs &amp; Verified Q&amp;A</h2>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Mentor-verified Architecture Decision Records and solved-once operational answers.
+            </p>
+          </Link>
+
+          <Link href="/app/handovers" className="bento-card bento-card-link p-6 space-y-2">
+            <Lock className="h-5 w-5 text-[var(--preston)]" />
+            <h2 className="text-lg font-semibold">Exit-Handover Gate</h2>
+            <p className="text-sm text-[var(--ink-muted)]">
+              VERIFIED &amp; LOCKED pre-exit handover packets with HTTP 422 immutability and v2.0
+              cohort forks.
+            </p>
+          </Link>
+
+          <Link href="/app/radar" className="bento-card bento-card-link p-6 space-y-2">
+            <AlertTriangle className="h-5 w-5 text-[var(--accent)]" />
+            <h2 className="text-lg font-semibold">Bus-Factor Radar</h2>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Flags stale docs (&gt;180d) and sole intern maintainers expiring within 30 days with
+              A4 Landscape print.
             </p>
           </Link>
         </section>
