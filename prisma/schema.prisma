@@ -314,3 +314,12 @@ model RevokedToken {
 
   @@index([expiresAt])
 }
+
+model ProcessedBridgeEvent {
+  eventId     String   @id
+  source      String
+  eventType   String
+  processedAt DateTime @default(now())
+
+  @@index([source, processedAt])
+}

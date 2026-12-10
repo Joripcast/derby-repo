@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { HandoverStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
@@ -122,7 +123,11 @@ export async function submitHandoverForReview(packetId: string, actorId: string)
 export async function verifyAndLockHandover(packetId: string, mentorId: string) {
   const existing = await prisma.handoverPacket.findUnique({
     where: { id: packetId },
-    include: { project: true },
+    include: {
+      project: true,
+      author: { select: { id: true, name: true, email: true } },
+      artifacts: { select: { sha256Checksum: true }, orderBy: { createdAt: 'desc' }, take: 1 },
+    },
   });
   if (!existing) throw new Error('HANDOVER_NOT_FOUND');
   assertPacketMutable(existing.status);
@@ -131,6 +136,13 @@ export async function verifyAndLockHandover(packetId: string, mentorId: string) 
   if (missing.length > 0) {
     throw new HandoverIncompleteError(missing);
   }
+
+  const verificationChecksum =
+    existing.artifacts[0]?.sha256Checksum ??
+    crypto
+      .createHash('sha256')
+      .update(`${existing.id}:${existing.projectId}:${existing.version}:${existing.repoRef ?? ''}`)
+      .digest('hex');
 
   return prisma.$transaction(async (tx) => {
     const locked = await tx.handoverPacket.update({
@@ -148,20 +160,29 @@ export async function verifyAndLockHandover(packetId: string, mentorId: string) 
         action: 'HANDOVER_LOCKED',
         entityType: 'HandoverPacket',
         entityId: packetId,
-        metadataJson: { projectId: existing.projectId, version: existing.version },
+        metadataJson: {
+          projectId: existing.projectId,
+          version: existing.version,
+          verificationChecksum,
+        },
       },
     });
 
     await tx.outboxEvent.createMany({
       data: [
         {
-          eventType: 'HANDOVER_CLEARED',
+          eventType: 'derby.handover.verified',
           targetSystem: 'PRESTON',
           payloadJson: {
             handoverPacketId: packetId,
+            handoverNumber: `${existing.project.slug.toUpperCase()}-${existing.version}`,
             projectId: existing.projectId,
-            authorId: existing.authorId,
+            internId: existing.author.id,
+            internName: existing.author.name,
+            internEmail: existing.author.email,
             externalContractRef: existing.externalContractRef,
+            verificationChecksum,
+            verifiedAt: new Date().toISOString(),
           },
         },
         {

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { getPrestonBaseUrl, getRahmaBaseUrl, signBridgeRequest } from '@/lib/bridge';
 import type {
   OutboxDispatchSummary,
   OutboxWorkerService,
@@ -22,6 +23,18 @@ export class PrismaOutboxWorkerService implements OutboxWorkerService {
     return created.id;
   }
 
+  private resolveTargetUrl(targetSystem: TriadSystem, eventType: string): string | undefined {
+    if (eventType === 'derby.handover.verified') {
+      return `${getPrestonBaseUrl()}/api/v1/bridge/clearance`;
+    }
+    if (eventType === 'derby.kpi.monthly_snapshot') {
+      return `${getRahmaBaseUrl()}/api/v1/bridge/kpi-sync`;
+    }
+    return targetSystem === 'PRESTON'
+      ? process.env.PRESTON_WEBHOOK_URL
+      : process.env.RAHMA_WEBHOOK_URL;
+  }
+
   async processPendingBatch(limit = 25): Promise<OutboxDispatchSummary> {
     const pending = await prisma.outboxEvent.findMany({
       where: { status: 'PENDING' },
@@ -33,21 +46,24 @@ export class PrismaOutboxWorkerService implements OutboxWorkerService {
     let failed = 0;
 
     for (const evt of pending) {
-      const targetUrl =
-        evt.targetSystem === 'PRESTON'
-          ? process.env.PRESTON_WEBHOOK_URL
-          : process.env.RAHMA_WEBHOOK_URL;
+      const targetUrl = this.resolveTargetUrl(evt.targetSystem, evt.eventType);
 
       try {
         if (targetUrl) {
+          const rawBody = JSON.stringify({
+            id: evt.id,
+            eventType: evt.eventType,
+            payload: evt.payloadJson,
+          });
+          const bridgeHeaders = signBridgeRequest(rawBody, evt.id, 'DERBY');
+
           const res = await fetch(targetUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              id: evt.id,
-              eventType: evt.eventType,
-              payload: evt.payloadJson,
-            }),
+            headers: {
+              'Content-Type': 'application/json',
+              ...bridgeHeaders,
+            },
+            body: rawBody,
           });
           if (!res.ok) {
             throw new Error(`HTTP_${res.status}`);

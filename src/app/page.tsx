@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Lock, Search } from 'lucide-react';
 import { Simulations } from '@/components/landing/Simulations';
+import { FleetAppSwitcher } from '@/components/workspace/FleetAppSwitcher';
 
 export default function LandingPage() {
   return (
@@ -14,10 +15,11 @@ export default function LandingPage() {
               PT Global Service Indonesia
             </span>
           </div>
-          <nav className="flex items-center gap-4 text-sm font-medium">
+          <nav className="flex items-center gap-3 text-sm font-medium">
             <a href="#simulations" className="text-[var(--ink-muted)] hover:text-[var(--ink)]">
               Simulasi
             </a>
+            <FleetAppSwitcher />
             <Link href="/app" className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm">
               <span>Buka Ruang Kerja</span>
               <ArrowRight className="h-4 w-4" />

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
 import { UserAvatar } from '@/components/workspace/UserAvatar';
+import { FleetAppSwitcher } from '@/components/workspace/FleetAppSwitcher';
 
 export default function WorkspaceHomePage() {
   const [isOffline, setIsOffline] = useState(false);
@@ -39,6 +40,7 @@ export default function WorkspaceHomePage() {
           </div>
           <div className="flex items-center gap-3">
             <CommandPalette />
+            <FleetAppSwitcher />
             <a
               href="/api/v1/workspace/export"
               className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium hover:border-[var(--accent)]"
