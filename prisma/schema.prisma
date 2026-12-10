@@ -67,6 +67,19 @@ enum AssetType {
   UI_PRIMITIVE
 }
 
+enum KnowledgeTransferType {
+  RESEARCH_PAPER
+  TECH_ARTICLE
+  PROJECT_REPORT
+  SOP_CASE_STUDY
+}
+
+enum KnowledgeTransferStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+}
+
 enum OutboxStatus {
   PENDING
   DELIVERED
@@ -89,8 +102,9 @@ model Division {
   users     User[]
   playbooks Playbook[]
   projects  ProjectLineage[]
-  adrs      ArchitectureDecision[]
-  assets    AssetTemplate[]
+  adrs               ArchitectureDecision[]
+  assets             AssetTemplate[]
+  knowledgeTransfers KnowledgeTransfer[]
 }
 
 model User {
@@ -120,6 +134,8 @@ model User {
   mentoredHandovers HandoverPacket[]       @relation("HandoverMentor")
   authoredAdrs      ArchitectureDecision[] @relation("AdrAuthor")
   verifiedAdrs      ArchitectureDecision[] @relation("AdrVerifier")
+  authoredKts       KnowledgeTransfer[]    @relation("KtAuthor")
+  reviewedKts       KnowledgeTransfer[]    @relation("KtReviewer")
   auditEvents       AuditEvent[]
   revokedTokens     RevokedToken[]
 
@@ -343,4 +359,31 @@ model SsoConsumedNonce {
 
   @@index([expiresAt])
   @@map("sso_consumed_nonces")
+}
+
+model KnowledgeTransfer {
+  id          String                  @id @default(cuid())
+  code        String                  @unique
+  title       String
+  summary     String
+  contentMd   String
+  docType     KnowledgeTransferType   @default(RESEARCH_PAPER)
+  status      KnowledgeTransferStatus @default(PENDING_REVIEW)
+  cohortTrack CohortTrack?
+  cohortBatch String?
+  tags        String[]                @default([])
+  externalUrl String?
+  upvotes     Int                     @default(0)
+  authorId    String
+  author      User                    @relation("KtAuthor", fields: [authorId], references: [id])
+  reviewerId  String?
+  reviewer    User?                   @relation("KtReviewer", fields: [reviewerId], references: [id])
+  divisionId  String?
+  division    Division?               @relation(fields: [divisionId], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([status, docType])
+  @@index([divisionId, cohortTrack])
 }

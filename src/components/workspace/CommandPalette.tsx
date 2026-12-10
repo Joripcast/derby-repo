@@ -151,6 +151,17 @@ export function CommandPalette() {
                 type="button"
                 onClick={() => {
                   setOpen(false);
+                  router.push('/app/knowledge-transfer');
+                }}
+                className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[var(--accent)]"
+              >
+                <BookOpen className="h-4 w-4 text-[var(--accent)]" />
+                <span>Repositori Knowledge Transfer</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
                   router.push('/app/vault');
                 }}
                 className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[var(--accent)]"

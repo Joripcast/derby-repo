@@ -248,6 +248,78 @@ async function main() {
       },
     });
   }
+
+  const internUser = await prisma.user.findUnique({
+    where: { email: 'intern.mbkm@gsi.co.id' },
+  });
+
+  const ktEntries = [
+    {
+      code: 'KT-2026-001',
+      title: 'Riset Arsitektur Hybrid PostgreSQL 18 & tsvector GIN Full-Text Search pada DERBY',
+      summary:
+        'Laporan penelitian performa pencarian berbasis PostgreSQL 18 GIN index untuk 10.000+ dokumen pengetahuan internal PT GSI dengan latensi < 150ms.',
+      contentMd:
+        '## Latar Belakang\nPemagang dan staf baru sering kesulitan mencari alokasi port lokal (:3000, :3001, :3456), runbook `.env`, dan solusi error PostgreSQL.\n\n## Metodologi & Hasil\n- Menggunakan kombinasi Prisma ORM untuk migrasi & CRUD terstruktur, serta `pg.Pool` berparameter dengan indeks GIN `tsvector`.\n- Uji beban 10.000 kueri `websearch_to_tsquery` menunjukkan latensi rata-rata di bawah anggaran SLA.\n\n## Rekomendasi\nPertahankan pemisahan query FTS di `src/services/search-service.ts` dan indeks GIN pada setiap entitas pengetahuan baru.',
+      docType: 'RESEARCH_PAPER' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'MBKM' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['postgresql', 'fts', 'gin', 'architecture', 'derby'],
+      externalUrl: 'https://git.gsi.co.id/digital-solution/derby-repo',
+      upvotes: 14,
+      authorId: internUser?.id ?? mentor.id,
+      reviewerId: mentor.id,
+      divisionId: itdt.id,
+      publishedAt: new Date(),
+    },
+    {
+      code: 'KT-2026-002',
+      title: 'Artikel Teknis: Implementasi Gerbang Mitigasi PICA (< 85%) & Target Lock pada RAHMA',
+      summary:
+        'Studi kasus penerapan aturan validasi keras HTTP 422 untuk KPI di bawah ambang 85% serta penguncian target tahunan guna menjaga akuntabilitas divisi.',
+      contentMd:
+        '## Ringkasan\nSetiap indikator KPI yang jatuh di bawah 85% wajib disertai kode PICA, Problem Identification, Corrective Action, Need Support, PIC, dan Due Date.\n\n## Poin Pembelajaran\n- Validasi dilakukan di level server (`app/api/records/save/route.js`), bukan sekadar UI.\n- Fitur Target Lock mencegah perubahan target sepihak saat input realisasi bulanan.',
+      docType: 'TECH_ARTICLE' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'GSI_REGULER' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['rahma', 'kpi', 'pica', 'governance'],
+      externalUrl: 'https://git.gsi.co.id/cpmd/rahma-kpi',
+      upvotes: 9,
+      authorId: hcAdmin.id,
+      reviewerId: hcAdmin.id,
+      divisionId: hcga.id,
+      publishedAt: new Date(),
+    },
+    {
+      code: 'KT-2026-003',
+      title: 'Laporan Proyek: Otomasi Rekrutmen Nirkertas (C1 → SO1 → PKWT) & Kanban Ad-Hoc PRESTON',
+      summary:
+        'Dokumentasi output magang divisi HCGA & Digital Solution dalam mengeliminasi duplikasi entri data kandidat dan penguncian kontrak pasca-persetujuan.',
+      contentMd:
+        '## Hasil Proyek\n1. Input data kandidat satu kali pada C1 mengalir otomatis ke Offering Letter (SO1) dan Kontrak (PKWT).\n2. Dokumen berstatus `LOCKED` tidak dapat diubah oleh peran mana pun.\n3. Papan Kanban mendukung delegasi Ad-Hoc lintas divisi dengan gerbang validasi Mentor.',
+      docType: 'PROJECT_REPORT' as const,
+      status: 'PENDING_REVIEW' as const,
+      cohortTrack: 'MBKM' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['preston', 'paperless', 'rbac', 'kanban'],
+      externalUrl: 'https://git.gsi.co.id/hcga/preston-magang',
+      upvotes: 5,
+      authorId: internUser?.id ?? mentor.id,
+      reviewerId: null,
+      divisionId: hcga.id,
+      publishedAt: null,
+    },
+  ];
+
+  for (const kt of ktEntries) {
+    await prisma.knowledgeTransfer.upsert({
+      where: { code: kt.code },
+      update: {},
+      create: kt,
+    });
+  }
 }
 
 main()

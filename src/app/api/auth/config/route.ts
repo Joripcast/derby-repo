@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
     currentUserRole: session?.role ?? null,
     fleetUrls: phase4Enabled
       ? {
+          STAFFORD: (process.env.STAFFORD_BASE_URL || 'http://localhost:3002').replace(/\/+$/, ''),
           RAHMA: getRahmaBaseUrl(),
           PRESTON: getPrestonBaseUrl(),
           DERBY: process.env.DERBY_BASE_URL || 'http://localhost:3001',

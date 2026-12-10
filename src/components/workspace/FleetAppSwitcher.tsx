@@ -84,6 +84,39 @@ export function FleetAppSwitcher() {
   }, []);
 
   const probeHealth = useCallback(async () => {
+    try {
+      const mRes = await fetch('/api/v1/fleet/manifest', {
+        signal: AbortSignal.timeout(2200),
+      });
+      if (mRes.ok) {
+        const mJson = (await mRes.json()) as {
+          data?: {
+            apps?: Array<{
+              id: 'RAHMA' | 'PRESTON' | 'DERBY';
+              health?: { ok?: boolean };
+            }>;
+          };
+        };
+        const apps = mJson?.data?.apps;
+        if (Array.isArray(apps) && apps.length > 0) {
+          const next: Record<'RAHMA' | 'PRESTON' | 'DERBY', 'online' | 'offline'> = {
+            RAHMA: 'offline',
+            PRESTON: 'offline',
+            DERBY: 'online',
+          };
+          for (const a of apps) {
+            if (a.id in next) {
+              next[a.id] = a.health?.ok ? 'online' : 'offline';
+            }
+          }
+          setHealth(next);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to direct /api/health probes
+    }
+
     const urls: FleetUrls = fleetUrls ?? {
       RAHMA: 'http://localhost:3456',
       PRESTON: 'http://localhost:3000',

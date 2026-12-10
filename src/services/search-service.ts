@@ -1,7 +1,7 @@
 import { queryParameterized } from '@/lib/pg';
 
 export interface SearchHit {
-  entityType: 'PLAYBOOK' | 'PROJECT' | 'ADR' | 'ASSET';
+  entityType: 'PLAYBOOK' | 'PROJECT' | 'ADR' | 'ASSET' | 'KNOWLEDGE_TRANSFER';
   id: string;
   codeOrSlug: string;
   title: string;
@@ -30,6 +30,11 @@ FROM (
          ts_rank_cd("searchVector", websearch_to_tsquery('simple', $1)) AS rank
   FROM "AssetTemplate"
   WHERE "searchVector" @@ websearch_to_tsquery('simple', $1)
+  UNION ALL
+  SELECT 'KNOWLEDGE_TRANSFER' AS entity_type, id, code AS code_or_slug, title,
+         ts_rank_cd(to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(summary, '')), websearch_to_tsquery('simple', $1)) AS rank
+  FROM "KnowledgeTransfer"
+  WHERE to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(summary, '')) @@ websearch_to_tsquery('simple', $1)
 ) AS unified
 ORDER BY rank DESC
 LIMIT $2;

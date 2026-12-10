@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowUp, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
+import { ArrowUp, BookMarked, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
 import { UserAvatar } from '@/components/workspace/UserAvatar';
 import { FleetAppSwitcher } from '@/components/workspace/FleetAppSwitcher';
@@ -155,6 +155,14 @@ export default function WorkspaceHomePage() {
             <p className="text-sm text-[var(--ink-muted)]">
               Menandai dokumentasi usang (&gt;180 hari) dan pemelihara magang tunggal dengan kontrak
               &le; 30 hari dalam format cetak A4 Lanskap.
+            </p>
+          </Link>
+
+          <Link href="/app/knowledge-transfer" className="bento-card bento-card-link p-6 space-y-2 md:col-span-2 lg:col-span-3">
+            <BookMarked className="h-5 w-5 text-[var(--accent)]" />
+            <h2 className="text-lg font-semibold">Repositori Knowledge Transfer</h2>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Kumpulan dokumen hasil penelitian, artikel teknis, laporan proyek, dan studi kasus SOP output magang PT GSI lintas divisi &amp; kohort.
             </p>
           </Link>
         </section>
