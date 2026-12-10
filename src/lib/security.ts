@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import type { NextRequest } from 'next/server';
 
 const RATE_WINDOW_MS = 60_000;
@@ -78,10 +79,25 @@ export function hashPassword(password: string): { passwordHash: string; pwdSig: 
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
-  const [salt, expectedHex] = storedHash.split(':');
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  if (/^\$2[aby]\$\d{2}\$/.test(storedHash)) {
+    try {
+      return bcrypt.compareSync(password, storedHash);
+    } catch {
+      return false;
+    }
+  }
+  const normalized = storedHash.startsWith('scrypt:')
+    ? storedHash.slice(7)
+    : storedHash;
+  const [salt, expectedHex] = normalized.split(':');
   if (!salt || !expectedHex) return false;
-  const derived = crypto.scryptSync(password, salt, 64);
-  const expected = Buffer.from(expectedHex, 'hex');
-  if (derived.length !== expected.length) return false;
-  return crypto.timingSafeEqual(derived, expected);
+  try {
+    const derived = crypto.scryptSync(password, salt, 64);
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
 }

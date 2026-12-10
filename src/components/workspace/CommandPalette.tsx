@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Moon, Sun, BookOpen, FolderGit2, ShieldCheck, Package } from 'lucide-react';
+import { Search, Moon, Sun, BookOpen, FolderGit2, ShieldCheck, Package, ExternalLink } from 'lucide-react';
+import { launchDerbyFleetSso } from './FleetAppSwitcher';
 
 interface SearchResultItem {
   entityType: 'PLAYBOOK' | 'PROJECT' | 'ADR' | 'ASSET';
@@ -16,7 +17,17 @@ export function CommandPalette() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [isDark, setIsDark] = useState(false);
+  const [phase4Enabled, setPhase4Enabled] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    fetch('/api/auth/config')
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg?.phase4Enabled) setPhase4Enabled(true);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains('dark'));
@@ -170,6 +181,32 @@ export function CommandPalette() {
                 )}
                 <span>Ganti ke Mode {isDark ? 'Terang' : 'Gelap Nyaman'}</span>
               </button>
+              {phase4Enabled && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      void launchDerbyFleetSso('RAHMA');
+                    }}
+                    className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[#0084D1]"
+                  >
+                    <ExternalLink className="h-4 w-4 text-[#0084D1]" />
+                    <span>Buka RAHMA (SSO)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      void launchDerbyFleetSso('PRESTON');
+                    }}
+                    className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] p-2.5 text-left hover:border-[#0A7B83]"
+                  >
+                    <ExternalLink className="h-4 w-4 text-[#0A7B83]" />
+                    <span>Buka PRESTON (SSO)</span>
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

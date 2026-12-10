@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, verifyCsrfOrigin } from '@/lib/security';
+import { isPhase4Enabled } from '@/lib/canonical-rbac';
+import { dispatchIdentitySync } from '@/lib/bridge';
 import {
   SESSION_COOKIE_NAME,
   buildSessionCookieOptions,
@@ -49,8 +51,21 @@ export async function POST(req: NextRequest) {
       passwordHash,
       pwdSig,
       role: 'INTERN',
+      canonicalRole: 'INTERN',
     },
   });
+
+  if (isPhase4Enabled()) {
+    void dispatchIdentitySync({
+      email: user.email,
+      fullName: user.name,
+      passwordHash,
+      pwdSig,
+      canonicalRole: 'INTERN',
+      isActive: true,
+      invalidateSessions: false,
+    });
+  }
 
   const { token } = await issueSessionToken({
     id: user.id,

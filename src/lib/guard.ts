@@ -25,6 +25,7 @@ interface CachedUserState {
   role: Role;
   isActive: boolean;
   pwdSig: string;
+  minTokenIat: bigint | null;
   divisionId: string | null;
   expiresAt: number;
 }
@@ -106,21 +107,29 @@ export async function getSessionUser(req?: NextRequest): Promise<SessionUser | n
     if (!userState || userState.expiresAt <= now) {
       const dbUser = await prisma.user.findUnique({
         where: { id: userId },
-        select: { role: true, isActive: true, pwdSig: true, divisionId: true },
+        select: { role: true, isActive: true, pwdSig: true, minTokenIat: true, divisionId: true },
       });
       if (!dbUser) return null;
       userState = {
         role: dbUser.role,
         isActive: dbUser.isActive,
         pwdSig: dbUser.pwdSig,
+        minTokenIat: dbUser.minTokenIat,
         divisionId: dbUser.divisionId,
         expiresAt: now + ROLE_CACHE_TTL_MS,
       };
       roleSyncCache.set(userId, userState);
     }
 
-    // 3. Enforce isActive === true and pwdSig fingerprint match
+    // 3. Enforce isActive === true, minTokenIat, and pwdSig fingerprint match
     if (!userState.isActive || userState.pwdSig !== tokenPwdSig) {
+      return null;
+    }
+    if (
+      userState.minTokenIat &&
+      typeof payload.iat === 'number' &&
+      BigInt(payload.iat) * 1000n < userState.minTokenIat
+    ) {
       return null;
     }
 

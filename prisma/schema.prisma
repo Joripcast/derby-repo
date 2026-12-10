@@ -18,6 +18,15 @@ enum Role {
   INTERN
 }
 
+enum CanonicalRole {
+  SYSTEM_ADMIN
+  EXECUTIVE_BOD
+  HC_OFFICER
+  DIVISION_MENTOR
+  DIV_STAFF
+  INTERN
+}
+
 enum DivisionCode {
   OPS
   COM
@@ -90,7 +99,10 @@ model User {
   name            String
   passwordHash    String
   pwdSig          String
-  role            Role      @default(INTERN)
+  role            Role           @default(INTERN)
+  canonicalRole   CanonicalRole? @map("canonical_role")
+  divisionCode    DivisionCode?  @map("division_code")
+  minTokenIat     BigInt?        @map("min_token_iat")
   divisionId      String?
   division        Division? @relation(fields: [divisionId], references: [id])
   cohortTrack     CohortTrack?
@@ -322,4 +334,13 @@ model ProcessedBridgeEvent {
   processedAt DateTime @default(now())
 
   @@index([source, processedAt])
+}
+
+model SsoConsumedNonce {
+  jti       String   @id @db.VarChar(64)
+  email     String   @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("sso_consumed_nonces")
 }
