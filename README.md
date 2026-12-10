@@ -39,6 +39,17 @@ Kata sandi bawaan seluruh akun seed development adalah **`DerbyGsi2026!`** *(waj
 - **HC Admin (`HCGA`):** `hc.admin@gsi.co.id` — Sinta Dewi (HC Admin)
 - **Intern (`MBKM` / `ITDT`):** `intern.mbkm@gsi.co.id` — Bima Nugroho (Intern MBKM)
 
+### Tata Cara Login, Signup & STAFFORD SSO (Phase 4)
+1. **Login via STAFFORD SSO (saat `DERBY_ROLLOUT_PHASE=4` & `STAFFORD_BASE_URL` aktif):**
+   - Buka `http://localhost:3001/login` lalu klik tombol **"Masuk dengan STAFFORD (GSI Single Sign-On)"** (`#4338CA`).
+   - Browser diarahkan ke `STAFFORD` (`http://localhost:3002/api/sso/authorize?client_id=DERBY&redirect_uri=...`), lalu kembali ke `/api/auth/sso-callback` dengan token sekali pakai berumur 60 detik untuk menerbitkan sesi `HttpOnly` DERBY.
+2. **Login Lokal (`/login`):**
+   - Masukkan email dan kata sandi; DERBY mendukung verifikasi hash ganda (`scryptSync` maupun `bcryptjs`) sehingga satu kata sandi STAFFORD/RAHMA/PRESTON dapat langsung dipakai.
+3. **Signup / Pembuatan Akun Baru:**
+   - Pembuatan akun karyawan/pemagang baru dikelola terpusat melalui **STAFFORD Role Directory** (`http://localhost:3002/directory`) atau otomatis disinkronkan dari **PRESTON** saat kandidat/kontrak dibuat melalui endpoint `POST /api/v1/bridge/identity-sync` (`HMAC-SHA256`).
+4. **GSI Fleet App Switcher & Global Logout:**
+   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) di workspace `/app` untuk berpindah ke **RAHMA**, **PRESTON**, atau **STAFFORD** tanpa login ulang, serta pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi lintas aplikasi.
+
 ---
 
 ## Tech Stack

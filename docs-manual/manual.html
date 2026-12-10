@@ -11,7 +11,16 @@
 </head>
 <body>
   <h1>DERBY User Manual (PT Global Service Indonesia)</h1>
-  <p>Generated: 2026-12-10T04:47:47.645Z</p>
+  <p>Generated: 2026-12-10</p>
+  <section class="manual-page">
+    <h2>Tata Cara Login, Signup &amp; STAFFORD SSO (Phase 4)</h2>
+    <ol>
+      <li><strong>Masuk dengan STAFFORD SSO:</strong> Buka <code>http://localhost:3001/login</code> lalu klik tombol <strong>Masuk dengan STAFFORD (GSI Single Sign-On)</strong> (<code>#4338CA</code>). Autentikasi diproses melalui <code>STAFFORD (:3002)</code> dan kembali ke <code>/api/auth/sso-callback</code>.</li>
+      <li><strong>Login Lokal:</strong> Masukkan email korporat dan kata sandi pada <code>/login</code>. DERBY mendukung verifikasi hash ganda (<code>scryptSync</code> &amp; <code>bcryptjs</code>).</li>
+      <li><strong>Signup / Pembuatan Akun:</strong> Akun baru didaftarkan terpusat melalui <strong>STAFFORD Role Directory</strong> (<code>:3002/directory</code>) atau disinkronkan otomatis melalui <code>/api/v1/bridge/identity-sync</code>.</li>
+      <li><strong>App Switcher &amp; Global Logout:</strong> Tekan <code>Alt+G</code> atau <code>Ctrl+K</code> di <code>/app</code> untuk berpindah ke <strong>RAHMA</strong>, <strong>PRESTON</strong>, atau <strong>STAFFORD</strong> tanpa login ulang, serta gunakan <strong>Keluar Global</strong> untuk mencabut sesi serentak.</li>
+    </ol>
+  </section>
   <section class="manual-page"><h2>Public Workspace Preview & Simulations</h2><p>Route: <code>/</code></p><img src="./screenshots/01-landing-simulations.png" alt="Public Workspace Preview & Simulations" /></section>
 <section class="manual-page"><h2>Role Context Strip & Workspace Hub</h2><p>Route: <code>/app</code></p><img src="./screenshots/02-workspace-home.png" alt="Role Context Strip & Workspace Hub" /></section>
 <section class="manual-page"><h2>Day-1 Survival Playbooks (Mode Polosan)</h2><p>Route: <code>/app/playbooks</code></p><img src="./screenshots/03-playbooks.png" alt="Day-1 Survival Playbooks (Mode Polosan)" /></section>
