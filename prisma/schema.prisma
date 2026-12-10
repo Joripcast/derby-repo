@@ -1,0 +1,316 @@
+// PT Global Service Indonesia (GSI) — DERBY Golden Standard Schema
+// PostgreSQL 18 + Prisma ORM (CRUD/Migrations) + pg.Pool (tsvector GIN FTS & Bulk TX)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  HC_ADMIN
+  MENTOR
+  DIV_STAFF
+  INTERN
+}
+
+enum DivisionCode {
+  OPS
+  COM
+  FIN
+  HCGA
+  ITDT
+}
+
+enum CohortTrack {
+  GSI_REGULER
+  MBKM
+  KEMNAKER
+}
+
+enum PlaybookCategory {
+  STACK_PORTS
+  HCGA_WORKFLOW
+  SECURITY_ACCESS
+}
+
+enum ProjectStatus {
+  ACTIVE_PRODUCTION
+  NEEDS_MAINTAINER
+  HANDOVER_PENDING
+  ARCHIVED
+}
+
+enum HandoverStatus {
+  DRAFT
+  PENDING_MENTOR_REVIEW
+  VERIFIED_LOCKED
+}
+
+enum AssetType {
+  SLIDE
+  SQL
+  XLSX
+  UI_PRIMITIVE
+}
+
+enum OutboxStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+enum TriadSystem {
+  PRESTON
+  RAHMA
+}
+
+model Division {
+  id        String                 @id @default(cuid())
+  code      DivisionCode           @unique
+  name      String
+  hexColor  String                 @default("#D97706")
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  users     User[]
+  playbooks Playbook[]
+  projects  ProjectLineage[]
+  adrs      ArchitectureDecision[]
+  assets    AssetTemplate[]
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  passwordHash    String
+  pwdSig          String
+  role            Role      @default(INTERN)
+  divisionId      String?
+  division        Division? @relation(fields: [divisionId], references: [id])
+  cohortTrack     CohortTrack?
+  cohortBatch     String?
+  contractEndDate DateTime?
+  isActive        Boolean   @default(true)
+  avatarBytes     Bytes?
+  avatarMime      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  playbookProgress  PlaybookProgress[]
+  maintainedProjects ProjectLineage[]      @relation("ProjectMaintainer")
+  authoredHandovers HandoverPacket[]       @relation("HandoverAuthor")
+  mentoredHandovers HandoverPacket[]       @relation("HandoverMentor")
+  authoredAdrs      ArchitectureDecision[] @relation("AdrAuthor")
+  verifiedAdrs      ArchitectureDecision[] @relation("AdrVerifier")
+  auditEvents       AuditEvent[]
+  revokedTokens     RevokedToken[]
+
+  @@index([role, isActive])
+  @@index([contractEndDate])
+}
+
+model Playbook {
+  id           String                   @id @default(cuid())
+  slug         String                   @unique
+  title        String
+  summary      String
+  divisionId   String?
+  division     Division?                @relation(fields: [divisionId], references: [id])
+  track        CohortTrack?
+  category     PlaybookCategory
+  isCore       Boolean                  @default(false)
+  searchVector Unsupported("tsvector")?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  steps PlaybookStep[]
+
+  @@index([divisionId, track])
+}
+
+model PlaybookStep {
+  id            String   @id @default(cuid())
+  playbookId    String
+  playbook      Playbook @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  orderIndex    Int
+  title         String
+  instructionMd String
+  isRequired    Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  progress PlaybookProgress[]
+
+  @@unique([playbookId, orderIndex])
+}
+
+model PlaybookProgress {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stepId      String
+  step        PlaybookStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  completedAt DateTime     @default(now())
+
+  @@unique([userId, stepId])
+  @@index([userId])
+}
+
+model ProjectLineage {
+  id                  String                   @id @default(cuid())
+  slug                String                   @unique
+  name                String
+  version             String                   @default("v1.0")
+  cohortLabel         String?
+  parentProjectId     String?
+  parentProject       ProjectLineage?          @relation("ProjectFork", fields: [parentProjectId], references: [id])
+  childProjects       ProjectLineage[]         @relation("ProjectFork")
+  divisionId          String
+  division            Division                 @relation(fields: [divisionId], references: [id])
+  status              ProjectStatus            @default(ACTIVE_PRODUCTION)
+  techStack           String[]
+  allocatedPorts      Int[]
+  repoUrl             String?
+  runbookMd           String?
+  currentMaintainerId String?
+  currentMaintainer   User?                    @relation("ProjectMaintainer", fields: [currentMaintainerId], references: [id])
+  lastVerifiedAt      DateTime                 @default(now())
+  isFlagshipSeed      Boolean                  @default(false)
+  searchVector        Unsupported("tsvector")?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+
+  handovers HandoverPacket[]
+
+  @@index([status, lastVerifiedAt])
+  @@index([currentMaintainerId])
+}
+
+model HandoverPacket {
+  id                      String           @id @default(cuid())
+  projectId               String
+  project                 ProjectLineage   @relation(fields: [projectId], references: [id])
+  authorId                String
+  author                  User             @relation("HandoverAuthor", fields: [authorId], references: [id])
+  mentorId                String?
+  mentor                  User?            @relation("HandoverMentor", fields: [mentorId], references: [id])
+  version                 String           @default("v1.0")
+  parentPacketId          String?
+  parentPacket            HandoverPacket?  @relation("PacketFork", fields: [parentPacketId], references: [id])
+  childPackets            HandoverPacket[] @relation("PacketFork")
+  status                  HandoverStatus   @default(DRAFT)
+  repoRef                 String?
+  envRunbookMd            String?
+  credentialsChecklistJson Json?
+  walkthroughNotesMd      String?
+  externalContractRef     String?          @unique
+  submittedAt             DateTime?
+  lockedAt                DateTime?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  artifacts Artifact[]
+
+  @@index([status, projectId])
+  @@index([authorId])
+}
+
+model Artifact {
+  id                String         @id @default(cuid())
+  handoverPacketId  String
+  handoverPacket    HandoverPacket @relation(fields: [handoverPacketId], references: [id])
+  fileName          String
+  mimeType          String
+  sizeBytes         Int
+  storageKey        String
+  storageProvider   String         @default("local")
+  sha256Checksum    String
+  signatureProvider String         @default("manual")
+  createdAt         DateTime       @default(now())
+
+  @@index([handoverPacketId])
+}
+
+model ArchitectureDecision {
+  id               String                   @id @default(cuid())
+  code             String                   @unique
+  title            String
+  contextMd        String
+  decisionMd       String
+  divisionId       String?
+  division         Division?                @relation(fields: [divisionId], references: [id])
+  authorId         String
+  author           User                     @relation("AdrAuthor", fields: [authorId], references: [id])
+  isMentorVerified Boolean                  @default(false)
+  verifiedById     String?
+  verifiedBy       User?                    @relation("AdrVerifier", fields: [verifiedById], references: [id])
+  verifiedAt       DateTime?
+  upvotes          Int                      @default(0)
+  isPinned         Boolean                  @default(false)
+  searchVector     Unsupported("tsvector")?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([isPinned, isMentorVerified, upvotes])
+}
+
+model AssetTemplate {
+  id           String                   @id @default(cuid())
+  title        String
+  description  String
+  assetType    AssetType
+  divisionId   String
+  division     Division                 @relation(fields: [divisionId], references: [id])
+  hexTag       String                   @default("#D97706")
+  payloadJson  Json?
+  storageKey   String?
+  searchVector Unsupported("tsvector")?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  @@index([assetType, divisionId])
+}
+
+model AuditEvent {
+  id           String   @id @default(cuid())
+  actorId      String?
+  actor        User?    @relation(fields: [actorId], references: [id])
+  action       String
+  entityType   String
+  entityId     String
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model OutboxEvent {
+  id           String       @id @default(cuid())
+  eventType    String
+  targetSystem TriadSystem
+  payloadJson  Json
+  status       OutboxStatus @default(PENDING)
+  attempts     Int          @default(0)
+  lastError    String?
+  processedAt  DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+model RevokedToken {
+  jti       String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
