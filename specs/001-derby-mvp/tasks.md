@@ -37,7 +37,7 @@
 - [X] T015 [P] Implement `ComplianceRouterService` (`GSI_REGULER`, `MBKM`, `KEMNAKER`) in `src/adapters/compliance/compliance-router.ts`
 - [X] T016 Implement `prisma/seed.ts` with `ALLOW_DEV_SEED=true` production guard and inaugural **RAHMA** and **PRESTON** flagship `ProjectLineage`, `HandoverPacket` (`VERIFIED_LOCKED`), and `ArchitectureDecision` seeds
 - [X] T017 Implement `npm run prod:harden-users` CLI (`--deactivate` / `--rotate`) in `src/scripts/harden-users.ts`
-- [ ] T018 [P] Write PostgreSQL integration tests for `403` RBAC isolation, `jti`/`pwdSig` revocation, and `NODE_ENV=production` lockdowns in `tests/integration/auth-rbac.test.ts`
+- [X] T018 [P] Write PostgreSQL integration tests for `403` RBAC isolation, `jti`/`pwdSig` revocation, and `NODE_ENV=production` lockdowns in `tests/integration/auth-rbac.test.ts`
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 
@@ -49,7 +49,7 @@
 
 **Independent Test**: Authenticate as `INTERN` (`ITDT` / `MBKM`), toggle playbook steps, verify Mentor/HC Admin readiness % updates, and print via `Mode Polosan`.
 
-- [ ] T019 [P] [US1] Write integration test for `GET /api/v1/playbooks` and `POST /api/v1/playbooks/:id/steps/:stepId/toggle` in `tests/integration/playbooks.test.ts`
+- [X] T019 [P] [US1] Write integration test for `GET /api/v1/playbooks` and `POST /api/v1/playbooks/:id/steps/:stepId/toggle` in `tests/integration/playbooks.test.ts`
 - [X] T020 [US1] Implement `PlaybookService` filtering by `Division.code` and `User.cohortTrack` (`data-model.md`) with readiness % calculation in `src/services/playbook-service.ts`
 - [X] T021 [US1] Implement `GET /api/v1/playbooks` and `POST /api/v1/playbooks/:id/steps/:stepId/toggle` with Zod validation in `src/app/api/v1/playbooks/`
 - [X] T022 [US1] Build Day-1 Survival Playbooks UI (`/app/playbooks`) with division/track filter pills and Mentor/HC readiness progress bars in `src/app/app/playbooks/page.tsx`
@@ -66,7 +66,7 @@
 - [X] T024 [P] [US3] Implement `SearchService` executing parameterized `$1`/`$2` `tsvector` + `ts_rank_cd` query via `pg.Pool` in `src/services/search-service.ts`
 - [X] T025 [US3] Implement `GET /api/v1/search` with Zod query validation (`1`–`120` chars) in `src/app/api/v1/search/route.ts`
 - [X] T026 [US3] Build global `CommandPalette` (`Ctrl+K` / `⌘K`, route jump, theme toggle, session actions) in `src/components/workspace/CommandPalette.tsx`
-- [ ] T027 [US3] Write 10,000-query `tsvector` + `GIN` stress benchmark in `tests/stress/fts-benchmark.test.ts`
+- [X] T027 [US3] Write 10,000-query `tsvector` + `GIN` stress benchmark in `tests/stress/fts-benchmark.test.ts`
 
 ---
 
@@ -115,7 +115,7 @@
 **Independent Test**: Trigger PRESTON webhook, submit packet, verify/lock as `MENTOR`, assert `PATCH`/`DELETE` returns `422`, and fork `v2.0`.
 
 - [X] T039 [P] [US2] Write unit tests for `HandoverPacket` state transitions & `422` lock rules in `tests/unit/handover-state.test.ts`
-- [ ] T040 [P] [US2] Write integration tests for `422` immutability, artifact upload (`10 MB` / `%PDF-`), and idempotent PRESTON webhook in `tests/integration/handover-gate.test.ts`
+- [X] T040 [P] [US2] Write integration tests for `422` immutability, artifact upload (`10 MB` / `%PDF-`), and idempotent PRESTON webhook in `tests/integration/handover-gate.test.ts`
 - [X] T041 [US2] Implement `HandoverService` enforcing `HandoverPacket.status` (`data-model.md`), 4 mandatory sections, `HTTP 422` guard, `AuditEvent` logging, and `v2.0` fork in `src/services/handover-service.ts`
 - [X] T042 [US2] Implement `OutboxWorkerService` (`OutboxEvent` transactional dispatch to PRESTON/RAHMA) in `src/adapters/outbox/outbox-worker.ts`
 - [X] T043 [US2] Implement handover API routes (`POST/PATCH/DELETE /api/v1/handovers`, `submit`, `verify`, `artifacts`) in `src/app/api/v1/handovers/`

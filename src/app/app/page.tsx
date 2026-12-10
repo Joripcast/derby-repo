@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowUp, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
+import { UserAvatar } from '@/components/workspace/UserAvatar';
 
 export default function WorkspaceHomePage() {
   const [isOffline, setIsOffline] = useState(false);
@@ -45,6 +46,7 @@ export default function WorkspaceHomePage() {
               <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Export .JSON</span>
             </a>
+            <UserAvatar />
           </div>
         </div>
       </header>
