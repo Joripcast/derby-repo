@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { issueSessionToken } from '@/lib/guard';
 import { hashPassword } from '@/lib/security';
 
-const hasDb = Boolean(process.env.DATABASE_URL && process.env.RUN_PG_TESTS === '1');
+const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)('PostgreSQL 18 Integration: Auth, RBAC & Revocation', () => {
   it('blocks signup in production mode and verifies jti token revocation', async () => {

@@ -1,10 +1,12 @@
 /**
  * Automated DERBY User Manual Generator (`npm run docs:pdf`)
- * Captures fresh role-based screenshots via Playwright/Puppeteer into
- * docs-manual/manual.html and renders docs-manual/User-Manual.pdf.
+ * Captures fresh role-based screenshots via playwright-core (system Edge/Chrome)
+ * into docs-manual/manual.html and renders docs-manual/User-Manual.pdf.
  */
+import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { chromium } from 'playwright-core';
 
 const BASE_URL = process.env.DERBY_BASE_URL ?? 'http://127.0.0.1:3000';
 const OUT_DIR = path.resolve(process.cwd(), 'docs-manual');
@@ -21,19 +23,53 @@ const ROUTES = [
   { name: '08-radar', path: '/app/radar', title: 'Knowledge Health & Bus-Factor Radar' },
 ];
 
-async function main() {
-  await fs.mkdir(SHOTS_DIR, { recursive: true });
-
-  let playwrightModule;
+async function isServerUp(url) {
   try {
-    playwrightModule = await import('playwright');
+    const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
+    return res.ok;
   } catch {
-    throw new Error(
-      'Playwright is required for npm run docs:pdf. Install with `npm i -D playwright` and run `npx playwright install chromium`.'
-    );
+    return false;
+  }
+}
+
+async function ensureServer() {
+  if (await isServerUp(BASE_URL)) {
+    return null;
   }
 
-  const browser = await playwrightModule.chromium.launch();
+  const nextBin = path.resolve(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
+  const child = spawn(process.execPath, [nextBin, 'dev', '-H', '127.0.0.1', '-p', '3000'], {
+    stdio: 'ignore',
+    env: process.env,
+  });
+
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline) {
+    if (await isServerUp(BASE_URL)) {
+      return child;
+    }
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  child.kill();
+  throw new Error(`Timed out waiting for DERBY server at ${BASE_URL}`);
+}
+
+async function launchBrowser() {
+  for (const channel of ['msedge', 'chrome']) {
+    try {
+      return await chromium.launch({ channel, headless: true });
+    } catch {
+      // try next installed browser channel
+    }
+  }
+  return chromium.launch({ headless: true });
+}
+
+async function main() {
+  await fs.mkdir(SHOTS_DIR, { recursive: true });
+  const tempServer = await ensureServer();
+  const browser = await launchBrowser();
+
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const sectionsHtml = [];
@@ -77,6 +113,9 @@ async function main() {
     console.log('Generated docs-manual/manual.html and docs-manual/User-Manual.pdf');
   } finally {
     await browser.close();
+    if (tempServer) {
+      tempServer.kill();
+    }
   }
 }
 

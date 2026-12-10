@@ -16,8 +16,8 @@
     "test:stress": "vitest run tests/stress",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "prod:harden-users": "tsx src/scripts/harden-users.ts",
-    "docs:pdf": "node docs-manual/generate-pdf.js"
+    "prod:harden-users": "tsx --env-file=.env src/scripts/harden-users.ts",
+    "docs:pdf": "node docs-manual/generate-pdf.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
@@ -36,6 +36,7 @@
     "@types/pg": "^8.15.5",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
+    "playwright-core": "^1.65.2",
     "prisma": "^6.16.2",
     "tailwindcss": "^4.1.13",
     "tsx": "^4.20.5",

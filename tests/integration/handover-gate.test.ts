@@ -6,7 +6,7 @@ import {
   updateHandoverPacket,
 } from '@/services/handover-service';
 
-const hasDb = Boolean(process.env.DATABASE_URL && process.env.RUN_PG_TESTS === '1');
+const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)('PostgreSQL 18 Integration: Handover Gate & 422 Immutability', () => {
   it('verifies flagship RAHMA and PRESTON seeds are VERIFIED_LOCKED and rejects edits with 422', async () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { listPlaybooksForUser, togglePlaybookStep } from '@/services/playbook-service';
 import { prisma } from '@/lib/prisma';
 
-const hasDb = Boolean(process.env.DATABASE_URL && process.env.RUN_PG_TESTS === '1');
+const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)('PostgreSQL 18 Integration: Day-1 Survival Playbooks', () => {
   it('filters playbooks by division/track and toggles step readiness', async () => {

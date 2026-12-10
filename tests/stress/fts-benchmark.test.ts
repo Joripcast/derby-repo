@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { searchKnowledgeBase } from '@/services/search-service';
 
-const hasDb = Boolean(process.env.DATABASE_URL && process.env.RUN_PG_TESTS === '1');
+const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)('PostgreSQL 18 Stress Benchmark: 10,000 tsvector Queries', () => {
   it('executes 10,000 parameterized FTS queries within latency budget', async () => {

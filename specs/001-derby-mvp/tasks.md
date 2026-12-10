@@ -26,8 +26,8 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T007 Apply Prisma schema (`prisma/schema.prisma`) and generate initial migration in `prisma/migrations/`
-- [ ] T008 Apply PostgreSQL 18 `tsvector` + `GIN` indexes and triggers from `prisma/sql/001_tsvector_fts.sql`
+- [X] T007 Apply Prisma schema (`prisma/schema.prisma`) and generate initial migration in `prisma/migrations/`
+- [X] T008 Apply PostgreSQL 18 `tsvector` + `GIN` indexes and triggers from `prisma/sql/001_tsvector_fts.sql`
 - [X] T009 [P] Implement PrismaClient singleton in `src/lib/prisma.ts` and parameterized `pg.Pool` (`$1`, `$2`) singleton in `src/lib/pg.ts`
 - [X] T010 [P] Implement CSRF `Origin` vs. `Host` guard, sliding-window rate limiter (`429` + `Retry-After`), and `crypto.timingSafeEqual` OTP helper in `src/lib/security.ts`
 - [X] T011 Implement `jose` `HMAC-SHA256` session cookies (`HttpOnly`, `SameSite=Lax`, `Secure` in prod), `jti` `RevokedToken` check, `pwdSig` check, and `src/lib/guard.ts` (`isActive === true` + 15s RBAC cache)
@@ -154,9 +154,9 @@
 
 **Purpose**: Living documentation PDF pipeline, final typecheck, 3-tier Vitest verification, and production readiness check.
 
-- [X] T054 Implement automated Playwright/Puppeteer manual generator (`docs-manual/generate-pdf.js`) producing `docs-manual/manual.html` -> `docs-manual/User-Manual.pdf` (`npm run docs:pdf`)
+- [X] T054 Implement automated Playwright/Puppeteer manual generator (`docs-manual/generate-pdf.mjs`) producing `docs-manual/manual.html` -> `docs-manual/User-Manual.pdf` (`npm run docs:pdf`)
 - [X] T055 Run `npm run typecheck` and all 3 Vitest tiers (`npm test`) and resolve any failures
-- [ ] T056 Run `quickstart.md` end-to-end validation across `APP_ROLLOUT_PHASE=1`, `2`, and `3`
+- [X] T056 Run `quickstart.md` end-to-end validation across `APP_ROLLOUT_PHASE=1`, `2`, and `3`
 
 ---
 

@@ -4,14 +4,46 @@ import { hashPassword } from '../lib/security';
 
 const prisma = new PrismaClient();
 
+const DEFAULT_SEED_EMAILS = new Set([
+  'mentor.itdt@gsi.co.id',
+  'hc.admin@gsi.co.id',
+  'intern.mbkm@gsi.co.id',
+]);
+
+async function runAudit() {
+  const users = await prisma.user.findMany({
+    select: { email: true, role: true, isActive: true, createdAt: true },
+    orderBy: [{ role: 'asc' }, { email: 'asc' }],
+  });
+
+  console.log(`DERBY User Security Audit (${users.length} total accounts):`);
+  let activeSeeds = 0;
+  for (const u of users) {
+    const isSeed = DEFAULT_SEED_EMAILS.has(u.email.toLowerCase());
+    if (isSeed && u.isActive) activeSeeds += 1;
+    const tag = isSeed ? '[SEED]' : '[USER]';
+    console.log(`- ${tag} ${u.email} | role=${u.role} | active=${u.isActive}`);
+  }
+
+  if (activeSeeds > 0) {
+    console.log(
+      `\nAudit notice: ${activeSeeds} active default seed account(s) detected. Rotate or deactivate before production go-live:`
+    );
+    console.log('  npm run prod:harden-users -- --email <user@gsi.co.id> --rotate');
+    console.log('  npm run prod:harden-users -- --email <user@gsi.co.id> --deactivate');
+  } else {
+    console.log('\nAudit clean: 0 active default seed accounts.');
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const emailIdx = args.indexOf('--email');
   const email = emailIdx >= 0 ? args[emailIdx + 1]?.toLowerCase() : undefined;
 
   if (!email) {
-    console.error('Usage: npm run prod:harden-users -- --email <user@gsi.co.id> [--deactivate | --rotate]');
-    process.exit(1);
+    await runAudit();
+    return;
   }
 
   if (args.includes('--deactivate')) {
@@ -45,7 +77,7 @@ async function main() {
     });
     console.log(`Rotated password & pwdSig for ${user.email}. New temporary secret: ${newPassword}`);
   } else {
-    console.error('Specify --deactivate or --rotate.');
+    console.error('Specify --deactivate or --rotate when providing --email.');
     process.exit(1);
   }
 }
