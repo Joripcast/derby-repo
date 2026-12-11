@@ -48,7 +48,15 @@ export default function WorkspaceHomePage() {
               <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Ekspor .JSON</span>
             </a>
-            <UserAvatar name="Staf GSI" />
+            <a
+              href="http://localhost:3002/profile"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Kelola Profil & Avatar di STAFFORD"
+              className="inline-flex items-center rounded-full hover:ring-2 hover:ring-[#4338CA] transition"
+            >
+              <UserAvatar name="Staf GSI" />
+            </a>
           </div>
         </div>
       </header>
