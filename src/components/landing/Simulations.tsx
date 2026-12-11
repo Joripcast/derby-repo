@@ -23,7 +23,7 @@ export function Simulations() {
     { id: '2', label: 'Terapkan skema PostgreSQL 18 & trigger GIN tsvector', done: false },
     { id: '3', label: 'Verifikasi .env SESSION_SECRET (minimal 64 karakter)', done: false },
   ]);
-  const [badgeHex, setBadgeHex] = useState('#D97706');
+  const [badgeHex, setBadgeHex] = useState('#D9810D');
   const wcag = evaluateWcagBadge(badgeHex);
   const completedSteps = steps.filter((s) => s.done).length;
   const readiness = Math.round((completedSteps / steps.length) * 100);

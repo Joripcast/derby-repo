@@ -9,8 +9,7 @@ export default function LandingPage() {
       <header className="border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-xs">
         <div className="wrap flex h-16 items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="inline-block h-3 w-3 rounded-full bg-[var(--accent)]" />
-            <span className="text-xl font-bold tracking-tight">Derby</span>
+            <img src="/images/derby-logo.svg" alt="Derby" className="h-7 w-auto" />
             <span className="font-mono-tech hidden text-xs text-[var(--ink-muted)] sm:inline">
               PT Global Service Indonesia
             </span>

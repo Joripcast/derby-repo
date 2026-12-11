@@ -10,7 +10,7 @@ const createAssetSchema = z.object({
   description: z.string().min(3).max(500),
   assetType: z.nativeEnum(AssetType),
   divisionCode: z.nativeEnum(DivisionCode),
-  hexTag: z.string().default('#D97706'),
+  hexTag: z.string().default('#D9810D'),
   payloadJson: z.record(z.string(), z.unknown()).optional(),
 });
 

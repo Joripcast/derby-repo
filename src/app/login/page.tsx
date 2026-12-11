@@ -56,8 +56,7 @@ export default function DerbyLoginPage() {
       <div className="w-full max-w-md bento-card p-7 space-y-5 shadow-lg">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="inline-block h-3 w-3 rounded-full bg-[#D97706]" />
-            <span className="text-xl font-bold">Derby</span>
+            <img src="/images/derby-logo.svg" alt="Derby" className="h-7 w-auto" />
           </Link>
           <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
             PT GSI

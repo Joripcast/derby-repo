@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { evaluateWcagBadge } from '@/lib/wcag';
 
 export function HexPicker({
-  initialHex = '#D97706',
+  initialHex = '#D9810D',
   label = 'ITDT · Digital Solution',
 }: {
   initialHex?: string;

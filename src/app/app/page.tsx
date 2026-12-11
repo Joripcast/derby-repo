@@ -31,8 +31,8 @@ export default function WorkspaceHomePage() {
       <header className="no-print border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Link href="/" className="text-xl font-bold tracking-tight">
-              Derby
+            <Link href="/" className="inline-flex items-center">
+              <img src="/images/derby-logo.svg" alt="Derby" className="h-7 w-auto" />
             </Link>
             <span className="font-mono-tech rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 text-xs text-[var(--ink-muted)]">
               FASE 1–3

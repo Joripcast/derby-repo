@@ -34,7 +34,7 @@ const FLEET_APPS = [
     id: 'DERBY' as const,
     label: 'DERBY',
     subtitle: 'Knowledge & Handover Vault',
-    color: '#D97706',
+    color: '#D9810D',
     active: true,
   },
 ];
@@ -213,7 +213,7 @@ export function FleetAppSwitcher() {
         title="GSI Fleet App Switcher (Alt+G)"
         className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
       >
-        <Grid3x3 className="h-3.5 w-3.5 text-[#D97706]" />
+        <Grid3x3 className="h-3.5 w-3.5 text-[#D9810D]" />
         <span>GSI Fleet</span>
         <kbd className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] opacity-75">
           Alt+G
@@ -230,7 +230,7 @@ export function FleetAppSwitcher() {
             <span className="font-mono-tech text-[10.5px] font-bold tracking-wide text-[var(--ink-muted)] uppercase">
               GSI Fleet Workspace
             </span>
-            <span className="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-[#D97706]">
+            <span className="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-[#D9810D]">
               SSO 60d
             </span>
           </div>
@@ -291,11 +291,11 @@ export function FleetAppSwitcher() {
                     </span>
                   </div>
                   {app.active ? (
-                    <span className="shrink-0 rounded-full bg-[#D97706] px-2 py-0.5 font-mono-tech text-[10px] font-bold text-white">
+                    <span className="shrink-0 rounded-full bg-[#D9810D] px-2 py-0.5 font-mono-tech text-[10px] font-bold text-white">
                       Aktif
                     </span>
                   ) : loadingTarget === app.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D97706] shrink-0" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D9810D] shrink-0" />
                   ) : (
                     <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-muted)] shrink-0" />
                   )}
