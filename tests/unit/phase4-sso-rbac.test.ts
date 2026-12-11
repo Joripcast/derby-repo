@@ -34,7 +34,7 @@ describe('Phase 4 Unified SSO, Dual-Hash & Canonical RBAC (DERBY)', () => {
 
   it('maps canonical roles accurately to DERBY and Fleet roles', () => {
     expect(mapCanonicalToDerbyRole('SYSTEM_ADMIN')).toBe('SUPER_ADMIN');
-    expect(mapCanonicalToDerbyRole('EXECUTIVE_BOD')).toBe('HC_ADMIN');
+    expect(mapCanonicalToDerbyRole('EXECUTIVE_BOD')).toBe('BOD');
     expect(mapCanonicalToDerbyRole('HC_OFFICER')).toBe('HC_ADMIN');
     expect(mapCanonicalToDerbyRole('DIVISION_MENTOR')).toBe('MENTOR');
     expect(mapCanonicalToDerbyRole('DIV_STAFF')).toBe('DIV_STAFF');
@@ -43,8 +43,8 @@ describe('Phase 4 Unified SSO, Dual-Hash & Canonical RBAC (DERBY)', () => {
     expect(mapDerbyRoleToCanonical('SUPER_ADMIN')).toBe('SYSTEM_ADMIN');
     expect(getFleetRolesForCanonical('EXECUTIVE_BOD')).toEqual({
       RAHMA: 'EXECUTIVE',
-      PRESTON: 'HR_MANAGER',
-      DERBY: 'HC_ADMIN',
+      PRESTON: 'BOD',
+      DERBY: 'BOD',
     });
   });
 

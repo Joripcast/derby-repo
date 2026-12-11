@@ -11,8 +11,9 @@ export const CANONICAL_ROLES = [
 
 export type CanonicalRoleValue = (typeof CANONICAL_ROLES)[number];
 
-export const DIVISION_CODES = ['OPS', 'COM', 'FIN', 'HCGA', 'ITDT'] as const;
-export type DivisionCodeValue = (typeof DIVISION_CODES)[number];
+export const DIVISION_CODES = ['DS', 'FAT', 'HCGA', 'MKT', 'MS', 'PS', 'SCS'] as const;
+const LEGACY_DIVISION_CODES = ['OPS', 'COM', 'FIN', 'ITDT'] as const;
+export type DivisionCodeValue = (typeof DIVISION_CODES)[number] | (typeof LEGACY_DIVISION_CODES)[number];
 
 export function getDerbyRolloutPhase(): number {
   const raw =
@@ -30,9 +31,13 @@ export function normalizeDivisionCode(
 ): DivisionCodeValue | null {
   if (!divisionCode) return null;
   const upper = String(divisionCode).trim().toUpperCase();
-  return (DIVISION_CODES as readonly string[]).includes(upper)
-    ? (upper as DivisionCodeValue)
-    : null;
+  if ((DIVISION_CODES as readonly string[]).includes(upper)) {
+    return upper as DivisionCodeValue;
+  }
+  if ((LEGACY_DIVISION_CODES as readonly string[]).includes(upper)) {
+    return upper as DivisionCodeValue;
+  }
+  return null;
 }
 
 export function mapCanonicalToDerbyRole(canonicalRole: CanonicalRoleValue): Role {
@@ -40,7 +45,7 @@ export function mapCanonicalToDerbyRole(canonicalRole: CanonicalRoleValue): Role
     case 'SYSTEM_ADMIN':
       return 'SUPER_ADMIN';
     case 'EXECUTIVE_BOD':
-      return 'HC_ADMIN';
+      return 'BOD';
     case 'HC_OFFICER':
       return 'HC_ADMIN';
     case 'DIVISION_MENTOR':
@@ -56,6 +61,8 @@ export function mapDerbyRoleToCanonical(localRole: Role): CanonicalRoleValue {
   switch (localRole) {
     case 'SUPER_ADMIN':
       return 'SYSTEM_ADMIN';
+    case 'BOD':
+      return 'EXECUTIVE_BOD';
     case 'HC_ADMIN':
       return 'HC_OFFICER';
     case 'MENTOR':
@@ -69,17 +76,17 @@ export function mapDerbyRoleToCanonical(localRole: Role): CanonicalRoleValue {
 
 export function getFleetRolesForCanonical(canonicalRole: CanonicalRoleValue) {
   const rahmaMap: Record<CanonicalRoleValue, string> = {
-    SYSTEM_ADMIN: 'CPMD_ADMIN',
+    SYSTEM_ADMIN: 'SUPER_ADMIN',
     EXECUTIVE_BOD: 'EXECUTIVE',
     HC_OFFICER: 'DIV_LEADER',
-    DIVISION_MENTOR: 'DIV_LEADER',
-    DIV_STAFF: 'DIV_LEADER',
+    DIVISION_MENTOR: 'MENTOR',
+    DIV_STAFF: 'DIV_STAFF',
     INTERN: 'INTERN_READONLY',
   };
   const prestonMap: Record<CanonicalRoleValue, string> = {
     SYSTEM_ADMIN: 'ADMIN',
-    EXECUTIVE_BOD: 'HR_MANAGER',
-    HC_OFFICER: 'HRD',
+    EXECUTIVE_BOD: 'BOD',
+    HC_OFFICER: 'HR_MANAGER',
     DIVISION_MENTOR: 'MENTOR',
     DIV_STAFF: 'EMPLOYEE',
     INTERN: 'INTERN',

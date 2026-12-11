@@ -12,6 +12,7 @@ datasource db {
 
 enum Role {
   SUPER_ADMIN
+  BOD
   HC_ADMIN
   MENTOR
   DIV_STAFF
@@ -28,10 +29,16 @@ enum CanonicalRole {
 }
 
 enum DivisionCode {
+  DS
+  FAT
+  HCGA
+  MKT
+  MS
+  PS
+  SCS
   OPS
   COM
   FIN
-  HCGA
   ITDT
 }
 
