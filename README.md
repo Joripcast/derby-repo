@@ -48,7 +48,7 @@ Kata sandi bawaan seluruh akun seed development adalah **`DerbyGsi2026!`** *(waj
 3. **Signup / Pembuatan Akun Baru:**
    - Pembuatan akun karyawan/pemagang baru dikelola terpusat melalui **STAFFORD Role Directory** (`http://localhost:3002/directory`) atau otomatis disinkronkan dari **PRESTON** saat kandidat/kontrak dibuat melalui endpoint `POST /api/v1/bridge/identity-sync` (`HMAC-SHA256`).
 4. **GSI Fleet App Switcher & Global Logout:**
-   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) di workspace `/app` untuk berpindah ke **RAHMA**, **PRESTON**, atau **STAFFORD** tanpa login ulang, serta pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi lintas aplikasi.
+   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+Shift+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) di workspace `/app` untuk berpindah ke **RAHMA**, **PRESTON**, atau **STAFFORD** tanpa login ulang, serta pilih **Keluar Global** (`POST /api/auth/logout?global=1`) untuk mencabut sesi lintas aplikasi.
 
 ---
 

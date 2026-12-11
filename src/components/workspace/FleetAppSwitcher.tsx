@@ -147,7 +147,7 @@ export function FleetAppSwitcher() {
   useEffect(() => {
     if (!phase4Enabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === 'g') {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'g') {
         e.preventDefault();
         setOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
@@ -210,13 +210,13 @@ export function FleetAppSwitcher() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="GSI Fleet App Switcher"
-        title="GSI Fleet App Switcher (Alt+G)"
+        title="GSI Fleet App Switcher (Alt+Shift+G)"
         className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
       >
         <Grid3x3 className="h-3.5 w-3.5 text-[#D9810D]" />
         <span>GSI Fleet</span>
         <kbd className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] opacity-75">
-          Alt+G
+          Alt+Shift+G
         </kbd>
       </button>
 
