@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/guard';
+import { syncAvatarFromStafford } from '@/lib/stafford-avatar-sync';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
@@ -26,6 +27,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'USER_NOT_FOUND' }, { status: 404 });
   }
 
+  let hasAvatar = Boolean((user.avatarBytes && user.avatarMime) || user.avatarUrl);
+  if (!hasAvatar) {
+    const synced = await syncAvatarFromStafford(user.id, user.email);
+    hasAvatar = Boolean(synced);
+  }
+
   return NextResponse.json({
     user: {
       id: user.id,
@@ -35,7 +42,7 @@ export async function GET(req: NextRequest) {
       role: user.role,
       canonicalRole: user.canonicalRole,
       divisionCode: user.divisionCode,
-      hasAvatar: Boolean((user.avatarBytes && user.avatarMime) || user.avatarUrl),
+      hasAvatar,
     },
   });
 }

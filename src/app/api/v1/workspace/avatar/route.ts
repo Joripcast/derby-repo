@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/guard';
 import { isPhase4Enabled } from '@/lib/canonical-rbac';
+import { syncAvatarFromStafford } from '@/lib/stafford-avatar-sync';
 
 const MAX_AVATAR_BYTES = 512 * 1024; // 512 KB
 const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   const user = await prisma.user.findUnique({
     where: { id: auth.user.id },
-    select: { avatarBytes: true, avatarMime: true, avatarUrl: true },
+    select: { email: true, avatarBytes: true, avatarMime: true, avatarUrl: true },
   });
 
   if (user?.avatarBytes && user.avatarMime) {
@@ -20,14 +21,19 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': user.avatarMime,
-        'Cache-Control': 'private, max-age=60',
+        'Cache-Control': 'no-store',
       },
     });
   }
 
-  if (user?.avatarUrl) {
+  let effectiveAvatarUrl = user?.avatarUrl ?? null;
+  if (!effectiveAvatarUrl && user?.email) {
+    effectiveAvatarUrl = await syncAvatarFromStafford(auth.user.id, user.email);
+  }
+
+  if (effectiveAvatarUrl) {
     const dataMatch = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/i.exec(
-      user.avatarUrl
+      effectiveAvatarUrl
     );
     if (dataMatch && dataMatch[1] && dataMatch[2]) {
       const buf = Buffer.from(dataMatch[2], 'base64');
@@ -35,11 +41,11 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           'Content-Type': dataMatch[1],
-          'Cache-Control': 'private, max-age=60',
+          'Cache-Control': 'no-store',
         },
       });
     }
-    return NextResponse.redirect(user.avatarUrl, 302);
+    return NextResponse.redirect(effectiveAvatarUrl, 302);
   }
 
   return NextResponse.json({ error: 'AVATAR_NOT_FOUND' }, { status: 404 });
