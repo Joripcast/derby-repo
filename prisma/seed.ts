@@ -11,11 +11,18 @@ async function main() {
   }
 
   const divisions = [
-    { code: 'ITDT' as const, name: 'Digital Solution & IT', hexColor: '#0084D1' },
+    { code: 'DS' as const, name: 'Digital Solution', hexColor: '#0084D1' },
+    { code: 'FAT' as const, name: 'Finance, Accounting & Tax', hexColor: '#B45309' },
     { code: 'HCGA' as const, name: 'Human Capital & General Affairs', hexColor: '#0A7B83' },
-    { code: 'OPS' as const, name: 'Operations', hexColor: '#D97706' },
-    { code: 'COM' as const, name: 'Commercial', hexColor: '#0F766E' },
-    { code: 'FIN' as const, name: 'Finance & Accounting', hexColor: '#B45309' },
+    { code: 'MKT' as const, name: 'Marketing', hexColor: '#7C3AED' },
+    { code: 'MS' as const, name: 'Maintenance Service', hexColor: '#D97706' },
+    { code: 'PS' as const, name: 'Procurement & Support', hexColor: '#0F766E' },
+    { code: 'SCS' as const, name: 'Supply Chain Solution', hexColor: '#0369A1' },
+    // Legacy codes kept for backward compatibility with existing tests/records
+    { code: 'ITDT' as const, name: 'Digital Solution & IT (Legacy)', hexColor: '#0084D1' },
+    { code: 'OPS' as const, name: 'Operations (Legacy)', hexColor: '#D97706' },
+    { code: 'COM' as const, name: 'Commercial (Legacy)', hexColor: '#0F766E' },
+    { code: 'FIN' as const, name: 'Finance & Accounting (Legacy)', hexColor: '#B45309' },
   ];
 
   for (const div of divisions) {
@@ -27,7 +34,11 @@ async function main() {
   }
 
   const itdt = await prisma.division.findUniqueOrThrow({ where: { code: 'ITDT' } });
+  const ds = await prisma.division.findUniqueOrThrow({ where: { code: 'DS' } });
+  const fat = await prisma.division.findUniqueOrThrow({ where: { code: 'FAT' } });
   const hcga = await prisma.division.findUniqueOrThrow({ where: { code: 'HCGA' } });
+  const ms = await prisma.division.findUniqueOrThrow({ where: { code: 'MS' } });
+  const scs = await prisma.division.findUniqueOrThrow({ where: { code: 'SCS' } });
 
   const { passwordHash, pwdSig } = hashPassword('DerbyGsi2026!');
 
@@ -310,6 +321,82 @@ async function main() {
       reviewerId: null,
       divisionId: hcga.id,
       publishedAt: null,
+    },
+    {
+      code: 'KT-2026-004',
+      title: 'Best Practice Otomasi Rekonsiliasi Invoice & BAST Vendor (Divisi FAT)',
+      summary:
+        'Ringkasan best practice pemagang FAT dalam mempercepat verifikasi BAST dan mengurangi keterlambatan penagihan invoice hingga 40%.',
+      contentMd:
+        '## Best Practice yang Dapat Dipelajari Karyawan\n1. Gunakan template checklist digital pra-verifikasi BAST sebelum diteruskan ke tim Finance.\n2. Terapkan pengingat jatuh tempo H-7 untuk invoice > 30 hari.\n\n## Dokumen & Referensi\nTersedia format lembar kerja rekonsiliasi pada lampiran internal FAT.',
+      docType: 'SOP_CASE_STUDY' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'KEMNAKER' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['fat', 'finance', 'bast', 'best-practice'],
+      externalUrl: 'https://git.gsi.co.id/fat/bast-reconciliation-sop',
+      upvotes: 11,
+      authorId: internUser?.id ?? mentor.id,
+      reviewerId: hcAdmin.id,
+      divisionId: fat.id,
+      publishedAt: new Date(),
+    },
+    {
+      code: 'KT-2026-005',
+      title: 'Laporan Magang: Preventive Maintenance Checklist & MTTR Tracking (Divisi MS)',
+      summary:
+        'Hasil riset dan laporan magang divisi Maintenance Service mengenai standarisasi inspeksi berkala aset lapangan dan pelaporan SLA.',
+      contentMd:
+        '## Ringkasan Penelitian\n- Standarisasi form inspeksi harian menurunkan waktu rata-rata perbaikan (MTTR) sebesar 22%.\n- Karyawan operasional di seluruh cabang dapat mengadopsi template checklist yang terlampir.\n\n## Rekomendasi\nIntegrasikan status komponen kritis dengan papan tindak lanjut PICA di RAHMA.',
+      docType: 'PROJECT_REPORT' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'GSI_REGULER' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['ms', 'maintenance', 'mttr', 'laporan-magang'],
+      externalUrl: 'https://git.gsi.co.id/ms/preventive-maintenance-report',
+      upvotes: 8,
+      authorId: internUser?.id ?? mentor.id,
+      reviewerId: mentor.id,
+      divisionId: ms.id,
+      publishedAt: new Date(),
+    },
+    {
+      code: 'KT-2026-006',
+      title: 'Studi Kasus Optimasi Lead-Time Pengadaan & Inventori Suku Cadang (Divisi SCS)',
+      summary:
+        'Kajian best practice pemagang Supply Chain Solution untuk pemetaan buffer stock dan koordinasi vendor lintas regional.',
+      contentMd:
+        '## Temuan Utama\n- Klasifikasi ABC-XYZ pada suku cadang kritis mencegah stockout berulang.\n- Dapat langsung dipelajari oleh tim Procurement (PS), Maintenance (MS), dan Supply Chain (SCS).',
+      docType: 'TECH_ARTICLE' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'MBKM' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['scs', 'supply-chain', 'inventory', 'best-practice'],
+      externalUrl: 'https://git.gsi.co.id/scs/inventory-abc-study',
+      upvotes: 10,
+      authorId: mentor.id,
+      reviewerId: hcAdmin.id,
+      divisionId: scs.id,
+      publishedAt: new Date(),
+    },
+    {
+      code: 'KT-2026-007',
+      title: 'Panduan Best Practice Design System & Aksesibilitas WCAG AA Ekosistem GSI (Divisi DS)',
+      summary:
+        'Rangkuman standar UI/UX, token warna kontras tinggi, dan pola SSO lintas aplikasi (STAFFORD, RAHMA, PRESTON, DERBY).',
+      contentMd:
+        '## Poin Kunci\n- Gunakan font Figtree + IBM Plex Mono untuk keterbacaan angka & kode.\n- Validasi kontras HEX minimal 4.5:1 sebelum rilis produksi.',
+      docType: 'TECH_ARTICLE' as const,
+      status: 'PUBLISHED' as const,
+      cohortTrack: 'MBKM' as const,
+      cohortBatch: 'Batch 2026-Q4',
+      tags: ['ds', 'ui-ux', 'wcag', 'best-practice'],
+      externalUrl: 'https://git.gsi.co.id/digital-solution/design-system',
+      upvotes: 12,
+      authorId: internUser?.id ?? mentor.id,
+      reviewerId: mentor.id,
+      divisionId: ds.id,
+      publishedAt: new Date(),
     },
   ];
 

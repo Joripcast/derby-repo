@@ -37,10 +37,20 @@ interface KnowledgeTransferItem {
 
 const DOC_TYPE_LABELS: Record<KnowledgeTransferItem['docType'], string> = {
   RESEARCH_PAPER: 'Hasil Penelitian',
-  TECH_ARTICLE: 'Artikel Teknis',
-  PROJECT_REPORT: 'Laporan Proyek',
-  SOP_CASE_STUDY: 'Studi Kasus SOP',
+  TECH_ARTICLE: 'Best Practice & Artikel',
+  PROJECT_REPORT: 'Laporan Magang & Proyek',
+  SOP_CASE_STUDY: 'Studi Kasus & SOP',
 };
+
+const GSI_DIVISIONS = [
+  { code: 'DS', name: 'Digital Solution' },
+  { code: 'FAT', name: 'Finance, Accounting & Tax' },
+  { code: 'HCGA', name: 'Human Capital & General Affairs' },
+  { code: 'MKT', name: 'Marketing' },
+  { code: 'MS', name: 'Maintenance Service' },
+  { code: 'PS', name: 'Procurement & Support' },
+  { code: 'SCS', name: 'Supply Chain Solution' },
+] as const;
 
 export default function KnowledgeTransferPage() {
   const [items, setItems] = useState<KnowledgeTransferItem[]>([]);
@@ -48,6 +58,7 @@ export default function KnowledgeTransferPage() {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [docType, setDocType] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [divisionCode, setDivisionCode] = useState('');
   const [cohortTrack, setCohortTrack] = useState('');
   const [selected, setSelected] = useState<KnowledgeTransferItem | null>(null);
@@ -60,7 +71,7 @@ export default function KnowledgeTransferPage() {
   const [formContent, setFormContent] = useState('');
   const [formDocType, setFormDocType] =
     useState<KnowledgeTransferItem['docType']>('RESEARCH_PAPER');
-  const [formDivision, setFormDivision] = useState('ITDT');
+  const [formDivision, setFormDivision] = useState('DS');
   const [formTrack, setFormTrack] = useState('MBKM');
   const [formBatch, setFormBatch] = useState('Batch 2026-Q4');
   const [formTags, setFormTags] = useState('');
@@ -73,6 +84,7 @@ export default function KnowledgeTransferPage() {
       const params = new URLSearchParams();
       if (q.trim()) params.set('q', q.trim());
       if (docType) params.set('docType', docType);
+      if (statusFilter) params.set('status', statusFilter);
       if (divisionCode) params.set('divisionCode', divisionCode);
       if (cohortTrack) params.set('cohortTrack', cohortTrack);
 
@@ -92,19 +104,26 @@ export default function KnowledgeTransferPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, docType, divisionCode, cohortTrack]);
+  }, [q, docType, statusFilter, divisionCode, cohortTrack]);
 
   useEffect(() => {
     void loadItems();
   }, [loadItems]);
 
   useEffect(() => {
-    fetch('/api/auth/config')
-      .then((r) => r.json())
-      .then((cfg) => {
-        const role = String(cfg?.currentUserRole || '');
-        if (['MENTOR', 'HC_ADMIN', 'SUPER_ADMIN'].includes(role)) {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const user = data?.user;
+        if (!user) return;
+        if (['MENTOR', 'HC_ADMIN', 'SUPER_ADMIN'].includes(String(user.role || ''))) {
           setCanReview(true);
+        }
+        if (
+          user.divisionCode &&
+          GSI_DIVISIONS.some((d) => d.code === user.divisionCode)
+        ) {
+          setFormDivision(user.divisionCode);
         }
       })
       .catch(() => {});
@@ -197,24 +216,54 @@ export default function KnowledgeTransferPage() {
             className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Tulis Output Magang</span>
+            <span>Kirim Riset / Best Practice</span>
           </button>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <span className="font-mono-tech text-xs text-[var(--accent)]">
-            REPOSITORI KNOWLEDGE TRANSFER PT GSI
+            PUSAT PEMBELAJARAN &amp; KNOWLEDGE TRANSFER LINTAS DIVISI PT GSI
           </span>
           <h1 className="text-2xl font-bold">
-            Dokumen Penelitian, Artikel &amp; Output Hasil Magang
+            Best Practice Pemagang, Ringkasan Riset &amp; Laporan Magang
           </h1>
           <p className="text-sm text-[var(--ink-muted)]">
-            Kumpulan riset arsitektur, artikel teknis, laporan proyek, dan studi kasus SOP lintas gelombang magang.
+            Terbuka untuk seluruh karyawan dan pemagang di semua departemen (DS, FAT, HCGA, MKT, MS, PS, SCS) untuk mempelajari best practice serta mengumpulkan ringkasan penelitian maupun dokumen laporan magang.
           </p>
         </div>
 
+        {/* Quick Division Pills */}
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDivisionCode('')}
+            className={`rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer ${
+              divisionCode === ''
+                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                : 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink-muted)] hover:border-[var(--accent)]'
+            }`}
+          >
+            Semua Divisi
+          </button>
+          {GSI_DIVISIONS.map((d) => (
+            <button
+              key={d.code}
+              type="button"
+              onClick={() => setDivisionCode(divisionCode === d.code ? '' : d.code)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer ${
+                divisionCode === d.code
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink-muted)] hover:border-[var(--accent)]'
+              }`}
+              title={d.name}
+            >
+              {d.code} · {d.name}
+            </button>
+          ))}
+        </div>
+
         {/* Filter Bar */}
-        <section className="no-print bento-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <section className="no-print bento-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="lg:col-span-2 relative">
             <Search className="h-4 w-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -233,9 +282,19 @@ export default function KnowledgeTransferPage() {
           >
             <option value="">Semua Jenis Dokumen</option>
             <option value="RESEARCH_PAPER">Hasil Penelitian</option>
-            <option value="TECH_ARTICLE">Artikel Teknis</option>
-            <option value="PROJECT_REPORT">Laporan Proyek</option>
-            <option value="SOP_CASE_STUDY">Studi Kasus SOP</option>
+            <option value="TECH_ARTICLE">Best Practice &amp; Artikel</option>
+            <option value="PROJECT_REPORT">Laporan Magang &amp; Proyek</option>
+            <option value="SOP_CASE_STUDY">Studi Kasus &amp; SOP</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+          >
+            <option value="">Semua Status</option>
+            <option value="PUBLISHED">PUBLISHED (Terverifikasi)</option>
+            <option value="PENDING_REVIEW">PENDING_REVIEW</option>
           </select>
 
           <select
@@ -244,11 +303,11 @@ export default function KnowledgeTransferPage() {
             className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
           >
             <option value="">Semua Divisi</option>
-            <option value="ITDT">ITDT — Digital Solution</option>
-            <option value="HCGA">HCGA — Human Capital</option>
-            <option value="OPS">OPS — Operations</option>
-            <option value="COM">COM — Commercial</option>
-            <option value="FIN">FIN — Finance</option>
+            {GSI_DIVISIONS.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.code} — {d.name}
+              </option>
+            ))}
           </select>
 
           <select
@@ -459,9 +518,9 @@ export default function KnowledgeTransferPage() {
                       className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
                     >
                       <option value="RESEARCH_PAPER">Hasil Penelitian</option>
-                      <option value="TECH_ARTICLE">Artikel Teknis</option>
-                      <option value="PROJECT_REPORT">Laporan Proyek</option>
-                      <option value="SOP_CASE_STUDY">Studi Kasus SOP</option>
+                      <option value="TECH_ARTICLE">Best Practice &amp; Artikel</option>
+                      <option value="PROJECT_REPORT">Laporan Magang &amp; Proyek</option>
+                      <option value="SOP_CASE_STUDY">Studi Kasus &amp; SOP</option>
                     </select>
                   </div>
                   <div>
@@ -471,11 +530,11 @@ export default function KnowledgeTransferPage() {
                       onChange={(e) => setFormDivision(e.target.value)}
                       className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2"
                     >
-                      <option value="ITDT">ITDT</option>
-                      <option value="HCGA">HCGA</option>
-                      <option value="OPS">OPS</option>
-                      <option value="COM">COM</option>
-                      <option value="FIN">FIN</option>
+                      {GSI_DIVISIONS.map((d) => (
+                        <option key={d.code} value={d.code}>
+                          {d.code} — {d.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
