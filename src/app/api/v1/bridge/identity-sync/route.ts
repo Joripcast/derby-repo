@@ -110,6 +110,16 @@ export async function POST(req: NextRequest) {
         where: { id: existingUser.id },
         data: {
           ...(userPayload.fullName?.trim() ? { name: userPayload.fullName.trim() } : {}),
+          ...((userPayload as { nrp?: string | null }).nrp !== undefined
+            ? { nrp: (userPayload as { nrp?: string | null }).nrp || null }
+            : {}),
+          ...((userPayload as { avatarUrl?: string | null }).avatarUrl !== undefined
+            ? {
+                avatarUrl: (userPayload as { avatarUrl?: string | null }).avatarUrl || null,
+                avatarBytes: null,
+                avatarMime: null,
+              }
+            : {}),
           role: localRole,
           canonicalRole,
           divisionCode,
@@ -124,6 +134,8 @@ export async function POST(req: NextRequest) {
         data: {
           email,
           name: userPayload.fullName?.trim() || email.split('@')[0] || 'User',
+          nrp: (userPayload as { nrp?: string | null }).nrp ?? null,
+          avatarUrl: (userPayload as { avatarUrl?: string | null }).avatarUrl ?? null,
           passwordHash: nextHash,
           pwdSig: nextPwdSig,
           role: localRole,

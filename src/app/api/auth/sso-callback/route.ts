@@ -9,10 +9,9 @@ import {
 } from '@/lib/guard';
 import {
   isPhase4Enabled,
-  mapCanonicalToDerbyRole,
-  normalizeDivisionCode,
   type CanonicalRoleValue,
 } from '@/lib/canonical-rbac';
+import { upsertDerbyUserFromSsoClaims } from '@/lib/sso-user-upsert';
 
 export async function GET(req: NextRequest) {
   if (!isPhase4Enabled()) {
@@ -32,6 +31,9 @@ export async function GET(req: NextRequest) {
 
   let claims: {
     email: string;
+    fullName?: string | null;
+    nrp?: string | null;
+    avatarUrl?: string | null;
     canonical_role?: CanonicalRoleValue;
     division_code?: string | null;
   } | null = null;
@@ -67,6 +69,9 @@ export async function GET(req: NextRequest) {
           data?: {
             user?: {
               email?: string;
+              fullName?: string | null;
+              nrp?: string | null;
+              avatarUrl?: string | null;
               canonicalRole?: CanonicalRoleValue;
               divisionCode?: string | null;
             };
@@ -75,6 +80,9 @@ export async function GET(req: NextRequest) {
         if (exJson?.success && exJson?.data?.user?.email) {
           claims = {
             email: exJson.data.user.email,
+            fullName: exJson.data.user.fullName,
+            nrp: exJson.data.user.nrp ?? null,
+            avatarUrl: exJson.data.user.avatarUrl ?? null,
             canonical_role: exJson.data.user.canonicalRole,
             division_code: exJson.data.user.divisionCode,
           };
@@ -118,40 +126,22 @@ export async function GET(req: NextRequest) {
     });
     claims = {
       email: local.email,
+      fullName: (local as { full_name?: string }).full_name ?? null,
+      nrp: (local as { nrp?: string | null }).nrp ?? null,
+      avatarUrl: (local as { avatar_url?: string | null }).avatar_url ?? null,
       canonical_role: local.canonical_role as CanonicalRoleValue | undefined,
       division_code: local.division_code,
     };
   }
 
-  let user = await prisma.user.findUnique({
-    where: { email: claims.email.toLowerCase() },
-  });
-  if (!user || !user.isActive) {
+  const upserted = await upsertDerbyUserFromSsoClaims(claims);
+  if (upserted.inactive || !upserted.user) {
     return NextResponse.json(
       { error: 'USER_NOT_FOUND_OR_INACTIVE' },
       { status: 401 }
     );
   }
-
-  const tokenCanonical = claims.canonical_role;
-  const tokenDivision = normalizeDivisionCode(claims.division_code);
-  if (tokenCanonical) {
-    const mappedRole = mapCanonicalToDerbyRole(tokenCanonical);
-    if (
-      user.role !== mappedRole ||
-      user.canonicalRole !== tokenCanonical ||
-      user.divisionCode !== tokenDivision
-    ) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: mappedRole,
-          canonicalRole: tokenCanonical,
-          divisionCode: tokenDivision,
-        },
-      });
-    }
-  }
+  const user = upserted.user;
 
   const session = await issueSessionToken({
     id: user.id,

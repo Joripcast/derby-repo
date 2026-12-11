@@ -4,10 +4,9 @@ import { verifySsoHandoffToken } from '@/lib/bridge';
 import { buildSessionCookieOptions, issueSessionToken, SESSION_COOKIE_NAME } from '@/lib/guard';
 import {
   isPhase4Enabled,
-  mapCanonicalToDerbyRole,
-  normalizeDivisionCode,
   type CanonicalRoleValue,
 } from '@/lib/canonical-rbac';
+import { upsertDerbyUserFromSsoClaims } from '@/lib/sso-user-upsert';
 
 export async function GET(req: NextRequest) {
   if (!isPhase4Enabled()) {
@@ -45,33 +44,19 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  let user = await prisma.user.findUnique({
-    where: { email: claims.email.toLowerCase() },
+  const upserted = await upsertDerbyUserFromSsoClaims({
+    email: claims.email,
+    fullName: (claims as { full_name?: string }).full_name ?? null,
+    nrp: (claims as { nrp?: string | null }).nrp ?? null,
+    avatarUrl: (claims as { avatar_url?: string | null }).avatar_url ?? null,
+    canonical_role: claims.canonical_role as CanonicalRoleValue | undefined,
+    division_code: claims.division_code,
   });
 
-  if (!user || !user.isActive) {
+  if (upserted.inactive || !upserted.user) {
     return NextResponse.json({ error: 'USER_NOT_FOUND_OR_INACTIVE' }, { status: 401 });
   }
-
-  const tokenCanonical = claims.canonical_role as CanonicalRoleValue | undefined;
-  const tokenDivision = normalizeDivisionCode(claims.division_code);
-  if (tokenCanonical) {
-    const mappedRole = mapCanonicalToDerbyRole(tokenCanonical);
-    if (
-      user.role !== mappedRole ||
-      user.canonicalRole !== tokenCanonical ||
-      user.divisionCode !== tokenDivision
-    ) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: mappedRole,
-          canonicalRole: tokenCanonical,
-          divisionCode: tokenDivision,
-        },
-      });
-    }
-  }
+  const user = upserted.user;
 
   const session = await issueSessionToken({
     id: user.id,

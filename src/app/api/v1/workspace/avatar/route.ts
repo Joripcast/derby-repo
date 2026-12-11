@@ -11,20 +11,37 @@ export async function GET(req: NextRequest) {
 
   const user = await prisma.user.findUnique({
     where: { id: auth.user.id },
-    select: { avatarBytes: true, avatarMime: true },
+    select: { avatarBytes: true, avatarMime: true, avatarUrl: true },
   });
 
-  if (!user?.avatarBytes || !user.avatarMime) {
-    return NextResponse.json({ error: 'AVATAR_NOT_FOUND' }, { status: 404 });
+  if (user?.avatarBytes && user.avatarMime) {
+    return new NextResponse(new Uint8Array(user.avatarBytes), {
+      status: 200,
+      headers: {
+        'Content-Type': user.avatarMime,
+        'Cache-Control': 'private, max-age=60',
+      },
+    });
   }
 
-  return new NextResponse(new Uint8Array(user.avatarBytes), {
-    status: 200,
-    headers: {
-      'Content-Type': user.avatarMime,
-      'Cache-Control': 'private, max-age=300',
-    },
-  });
+  if (user?.avatarUrl) {
+    const dataMatch = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/i.exec(
+      user.avatarUrl
+    );
+    if (dataMatch && dataMatch[1] && dataMatch[2]) {
+      const buf = Buffer.from(dataMatch[2], 'base64');
+      return new NextResponse(new Uint8Array(buf), {
+        status: 200,
+        headers: {
+          'Content-Type': dataMatch[1],
+          'Cache-Control': 'private, max-age=60',
+        },
+      });
+    }
+    return NextResponse.redirect(user.avatarUrl, 302);
+  }
+
+  return NextResponse.json({ error: 'AVATAR_NOT_FOUND' }, { status: 404 });
 }
 
 export async function POST(req: NextRequest) {

@@ -123,6 +123,8 @@ model User {
   cohortBatch     String?
   contractEndDate DateTime?
   isActive        Boolean   @default(true)
+  nrp             String?   @db.VarChar(64)
+  avatarUrl       String?   @map("avatar_url") @db.Text
   avatarBytes     Bytes?
   avatarMime      String?
   createdAt       DateTime  @default(now())
