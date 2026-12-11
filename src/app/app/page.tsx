@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowUp, BookMarked, BookOpen, Download, Package, Sparkles, WifiOff, GitBranch, BadgeCheck, Lock, AlertTriangle } from 'lucide-react';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
-import { UserAvatar } from '@/components/workspace/UserAvatar';
+import { UserAvatar, type DerbyUserProfile } from '@/components/workspace/UserAvatar';
 import { FleetAppSwitcher } from '@/components/workspace/FleetAppSwitcher';
 
 export default function WorkspaceHomePage() {
   const [isOffline, setIsOffline] = useState(false);
   const [showTour, setShowTour] = useState(false);
+  const [userProfile, setUserProfile] = useState<DerbyUserProfile | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -53,9 +54,9 @@ export default function WorkspaceHomePage() {
               target="_blank"
               rel="noopener noreferrer"
               title="Kelola Profil & Avatar di STAFFORD"
-              className="inline-flex items-center rounded-full hover:ring-2 hover:ring-[#4338CA] transition"
+              className="inline-flex items-center rounded-full transition"
             >
-              <UserAvatar name="Staf GSI" />
+              <UserAvatar name="Staf GSI" onProfileLoaded={setUserProfile} />
             </a>
           </div>
         </div>
@@ -72,10 +73,16 @@ export default function WorkspaceHomePage() {
         {/* Pita Konteks Peran */}
         <section className="bento-card flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
-            <div className="font-mono-tech text-xs text-[var(--accent)]">PITA KONTEKS PERAN</div>
-            <h1 className="text-2xl font-bold">Ruang Kerja Operasional GSI</h1>
+            <div className="font-mono-tech text-xs text-[var(--accent)]">
+              PITA KONTEKS PERAN{userProfile ? ` · ${userProfile.role}${userProfile.divisionCode ? ` / ${userProfile.divisionCode}` : ''}` : ''}
+            </div>
+            <h1 className="text-2xl font-bold">
+              {userProfile ? `Selamat Datang, ${userProfile.name}` : 'Ruang Kerja Operasional GSI'}
+            </h1>
             <p className="text-sm text-[var(--ink-muted)]">
-              Pintasan cepat untuk Panduan Hari Pertama, Brankas Aset Perusahaan, dan Pencarian Ctrl+K.
+              {userProfile
+                ? `${userProfile.email}${userProfile.nrp ? ` · NRP: ${userProfile.nrp}` : ''} — Pintasan cepat Panduan Hari Pertama, Brankas Aset & Knowledge Transfer.`
+                : 'Pintasan cepat untuk Panduan Hari Pertama, Brankas Aset Perusahaan, dan Pencarian Ctrl+K.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

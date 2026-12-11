@@ -67,7 +67,11 @@ export async function GET(req: NextRequest) {
     pwdSig: user.pwdSig,
   });
 
-  const redirectTo = new URL('/app', req.nextUrl.origin);
+  const rawNext = req.nextUrl.searchParams.get('next') ?? '';
+  const safeNext =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/app';
+
+  const redirectTo = new URL(safeNext, req.nextUrl.origin);
   const res = NextResponse.redirect(redirectTo);
   res.cookies.set(SESSION_COOKIE_NAME, session.token, buildSessionCookieOptions(req));
   return res;
