@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/guard';
+import { isPhase4Enabled } from '@/lib/canonical-rbac';
 
 const MAX_AVATAR_BYTES = 512 * 1024; // 512 KB
 const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -45,6 +46,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (isPhase4Enabled()) {
+    return NextResponse.json(
+      { error: 'FORBIDDEN', message: 'Perubahan avatar dikelola terpusat di STAFFORD pada Phase 4.' },
+      { status: 403 }
+    );
+  }
   const auth = await requireAuth(req);
   if ('response' in auth) return auth.response;
 
